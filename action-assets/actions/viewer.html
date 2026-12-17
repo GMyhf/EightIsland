@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>八时岛 · 动作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:1em;background:#10182e;color:#fdfaff;font:16px system-ui}main{margin:auto;width:min(100%,720px)}
+h1{font-size:22px;letter-spacing:.04em}header,nav,footer{display:flex;gap:6px;align-items:center;justify-content:space-between}
+button,select{color:inherit;font:600 15px system-ui;border:1px solid #516184;background:#202d4a;border-radius:12px;padding:.66em .82em;cursor:pointer}nav button{flex:1;padding:.6em 0}
+button[aria-pressed=true]{background:#ffd25b;color:#131a34}
+canvas{display:block;width:100%;margin:12px 0;border-radius:20px;background-color:#293c5c;background-image:repeating-conic-gradient(#ffffff07 0 25%,transparent 0 50%);background-size:28px 28px}
+span{color:#dbe4fd;font-size:13px}#scrub{margin:18px 0;width:100%;accent-color:#ffcf57}label{font-size:14px}
+@media(max-width:470px){footer button,select{font-size:13px;padding:.65em .5em}body{padding:12px}h1{font-size:20px}}
+</style>
+<main><header><h1>八时岛 · 动作台</h1><label><input id="mark" type="checkbox"> 显示定位点</label></header>
+<nav></nav><canvas width="760" height="580"></canvas>
+<header><b id="status"></b><span id="timing"></span></header>
+<input type="range" id="scrub" min="0" max="5" step="1" value="0" aria-label="选择帧">
+<footer><button id="prev">上一帧</button><button id="toggle">暂停</button><button id="next">下一帧</button>
+<select aria-label="播放速度" id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></footer>
+<p><span>蓝点标记脚底或座面，金点标记杖尖、竿尖或双脚位置。拖动滑块可逐帧检查。</span></p></main>
+<script src="frames.js"></script><script>
+const $=id=>document.getElementById(id)
+const clips=islandFrames.clips,labels={run:'奔跑',jog:'慢跑',attack:'攻击',idle:'待机',rest:'泡脚',fishing:'垂钓'}
+let ctx=document.querySelector('canvas').getContext('2d'),name='jog',now=0,last=0,active=true,n=0,images={},buttons={}
+for(const [key,title] of Object.entries(labels)){
+ const im=images[key]=new Image();im.src=clips[key].sheet;im.onload=render
+ const btn=buttons[key]=document.createElement('button');btn.textContent=title
+ btn.onclick=()=>{name=key;now=n=0;play(true);$('scrub').max=clips[key].rect.length-1;render()}
+ document.querySelector('nav').append(btn)
+}
+$('scrub').max=clips[name].rect.length-1
+function render(){
+ const a=clips[name],im=images[name],o=a.origin[n],p=(a.tip||a.feet)[n],x=371,y=name==='rest'?389:name==='fishing'?423:505
+ if(!im.naturalWidth)return
+ ctx.clearRect(0,0,760,580)
+ ctx.drawImage(im,...a.rect[n],x-o[0],y-o[1],512,512)
+ if($('mark').checked){
+  ctx.fillStyle='#52fff0';ctx.fillRect(0,y-1,760,2);ctx.fillRect(x-1,0,2,580)
+  for(const [i,[u,v]] of [o,p].entries()){
+   ctx.fillStyle=i?'#ffc842':'#17ffec';ctx.beginPath();ctx.arc(x-o[0]+u,y-o[1]+v,8,0,2*Math.PI);ctx.fill();ctx.stroke()
+  }
+ }
+ for(const key in buttons)buttons[key].setAttribute('aria-pressed',key===name)
+ $('status').textContent=labels[name]+' · '+String(n+1).padStart(2,'0')+' / '+String(a.rect.length).padStart(2,'0')
+ $('timing').textContent=a.duration[n]+' ms　循环 '+a.cycleMs/1000+' s'
+ $('scrub').value=n
+}
+function play(flag){active=flag;$('toggle').textContent=active?'暂停':'播放'}
+function frame(t){
+ if(active){
+  const a=clips[name];now=(now+Math.min(80,t-last)*Number($('speed').value))%a.cycleMs
+  let k=now
+  for(const i of a.sequence){if(k<a.duration[i]){if(n!==i){n=i;render()}break}k-=a.duration[i]}
+ }
+ last=t;requestAnimationFrame(frame)
+}
+function go(i){play(false);const a=clips[name];n=((i%a.rect.length)+a.rect.length)%a.rect.length;now=a.sequence.slice(0,a.sequence.indexOf(n)).reduce((s,j)=>s+a.duration[j],0);render()}
+$('mark').onchange=render;$('prev').onclick=()=>go(n-1);$('next').onclick=()=>go(n+1);$('toggle').onclick=()=>play(!active);$('scrub').oninput=e=>go(Number(e.target.value))
+requestAnimationFrame(frame)
+</script></html>

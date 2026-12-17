@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>八时岛 · 星海与森林</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;color:white;background:radial-gradient(ellipse at 10% 0%,#233a6c,transparent 56%),#0d152e;padding:clamp(18px,4vw,38px);font:16px system-ui,sans-serif}h1{font-size:30px;letter-spacing:.08em;margin:4px 0 20px}h2{margin:20px 0 14px;font-size:19px}strong{color:#ffd85c;margin-right:10px}small{color:#c1cde6;font-size:14px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{border:1px solid #ffffff26;background:linear-gradient(135deg,#95bdff20,#3976b808);border-radius:20px;padding:12px 8px;text-align:center;display:grid;justify-items:center;gap:4px}img{width:100%;aspect-ratio:1;object-fit:contain;display:block;max-width:135px}#forest{grid-template-columns:repeat(2,1fr)}#forest article{grid-template-columns:repeat(3,1fr)}#forest b{grid-column:1/-1}#forest img{max-width:115px}#ocean b{margin-bottom:4px}@media(max-width:660px){section{grid-template-columns:repeat(2,1fr)}#forest{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+<h1>八时岛 · 星海与森林</h1>
+<h2><strong>01</strong>星海图鉴　<small>8 种鱼</small></h2><section id="ocean"></section>
+<h2><strong>02</strong>林间出征　<small>常态 → 受击 → 消散</small></h2><section id="forest"></section>
+<script>
+const icon=(s,alt)=>'<img alt="'+alt+'" src="webp/'+s+'.webp">'
+document.querySelector('#ocean').innerHTML=['星辉鱼','虹尾鱼','金鳞鱼','月鳍鱼','青叶豚','焰尾锦鲤','星图鳐','云冠龙鲤'].map((s,i)=>'<article>'+icon('fish-0'+(i+1),s)+'<b>'+s+'</b></article>').join('')
+document.querySelector('#forest').innerHTML=['嫩芽史莱姆','叶冠史莱姆 · 精英'].map((s,i)=>'<article>'+['常态','受击','消散'].map((p,k)=>icon('slime-'+i+'-'+k,s+p)).join('')+'<b>'+s+'</b></article>').join('')
+</script></html>

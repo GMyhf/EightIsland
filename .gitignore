@@ -1,0 +1,13 @@
+# 依赖：浏览器回归用的 playwright 是在 v4 里 npm install --no-save 装的，不进仓库
+node_modules/
+
+# 验收截图：三个 qa 目录里的截图共约 580 MB，是中间产物，只保留同目录的脚本与 json
+v3draft/qa/**/*.png
+v3draft/qa/**/*.jpg
+v3draft/qa/**/*.webp
+v2/qa/**/*.png
+v2/qa/**/*.jpg
+v2/qa/**/*.webp
+v2/qa2/**/*.png
+v2/qa2/**/*.jpg
+v2/qa2/**/*.webp

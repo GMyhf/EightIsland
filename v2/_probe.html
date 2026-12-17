@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><script>
+const p=new URLSearchParams(location.search)
+const m=+(p.get('mode')||0),sprites=p.get('sprites')==='1'
+const now=Date.now(),mid=new Date().setHours(0,0,0,0)
+const seg=(mode,startH,endH)=>{const a=mid+startH*3600000,b=mid+endH*3600000;return [mode,Math.min(a,now-60000),Math.min(b,now-30000)]}
+const log=p.get('log')==='1'?[seg(0,1,3),seg(1,3,5),seg(2,5,6)]:[]
+localStorage.setItem('eight-island.v1',JSON.stringify({mode:m,start:now,elapsed:0,log,still:p.get('still')==='1',sprites}))
+location.replace('index.html')
+</script>

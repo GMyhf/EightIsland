@@ -1,0 +1,8 @@
+#world{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden;container-type:size}
+#world .bg{position:absolute;inset:0;display:block;width:100%;height:100%}
+#world .bg img{position:absolute;width:100%;height:100%;object-fit:fill}
+#actors{pointer-events:none}
+#world .meters{left:55%;top:46%}
+@media(max-aspect-ratio:1/1){#world .meters{left:62%;top:51%;width:20%}}
+@media(min-aspect-ratio:2/1){#world .meters{width:9%;left:54%}}
+#world .bg[hidden]{display:none}

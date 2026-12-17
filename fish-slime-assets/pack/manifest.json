@@ -1,0 +1,184 @@
+{
+  "fish": [
+    {
+      "name": "星辉鱼",
+      "art": "webp/fish-01.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "虹尾鱼",
+      "art": "webp/fish-02.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "金鳞鱼",
+      "art": "webp/fish-03.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "月鳍鱼",
+      "art": "webp/fish-04.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "青叶豚",
+      "art": "webp/fish-05.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "焰尾锦鲤",
+      "art": "webp/fish-06.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "星图鳐",
+      "art": "webp/fish-07.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    },
+    {
+      "name": "云冠龙鲤",
+      "art": "webp/fish-08.webp",
+      "size": [
+        445,
+        444
+      ],
+      "origin": [
+        222,
+        222
+      ]
+    }
+  ],
+  "slimes": [
+    {
+      "id": "normal",
+      "frames": [
+        {
+          "state": "idle",
+          "art": "webp/slime-0-0.webp",
+          "size": [
+            512,
+            512
+          ],
+          "origin": [
+            258,
+            418
+          ]
+        },
+        {
+          "state": "hit",
+          "art": "webp/slime-0-1.webp",
+          "size": [
+            512,
+            512
+          ],
+          "origin": [
+            240,
+            414
+          ]
+        },
+        {
+          "state": "dissolve",
+          "art": "webp/slime-0-2.webp",
+          "size": [
+            512,
+            512
+          ],
+          "origin": [
+            235,
+            417
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elite",
+      "frames": [
+        {
+          "state": "idle",
+          "art": "webp/slime-1-0.webp",
+          "size": [
+            512,
+            512
+          ],
+          "origin": [
+            264,
+            438
+          ]
+        },
+        {
+          "state": "hit",
+          "art": "webp/slime-1-1.webp",
+          "size": [
+            512,
+            512
+          ],
+          "origin": [
+            234,
+            433
+          ]
+        },
+        {
+          "state": "dissolve",
+          "art": "webp/slime-1-2.webp",
+          "size": [
+            512,
+            512
+          ],
+          "origin": [
+            230,
+            437
+          ]
+        }
+      ]
+    }
+  ]
+}

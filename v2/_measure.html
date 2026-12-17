@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><body><pre id="o"></pre><script>
+setTimeout(()=>{
+ const d=document.documentElement,nav=document.querySelector('nav'),hd=document.querySelector('header')
+ const r=e=>e?JSON.stringify(e.getBoundingClientRect()):'null'
+ o.textContent=JSON.stringify({innerWidth,innerHeight,dpr:devicePixelRatio,scrollW:d.scrollWidth,scrollH:d.scrollHeight,nav:r(nav),header:r(hd),mode:document.body.dataset.mode},null,1)
+},50)
+</script>
