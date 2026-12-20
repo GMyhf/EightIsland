@@ -10,21 +10,7 @@
 </head>
 <body class="sprites" data-mode="0">
 <main>
-  <section id="panorama" aria-hidden="true">
-    <picture >
-      <source media="(max-aspect-ratio: 4/5)" srcset="art/ruins-portrait.webp">
-      <img src="art/ruins.webp" alt="">
-    </picture>
-    <picture hidden>
-      <source media="(max-aspect-ratio: 4/5)" srcset="art/camp-portrait.webp">
-      <img src="art/camp.webp" alt="">
-    </picture>
-    <picture hidden>
-      <source media="(max-aspect-ratio: 4/5)" srcset="art/lake-portrait.webp">
-      <img src="art/lake.webp" alt="">
-    </picture>
-  </section>
-  <div class="shade" aria-hidden="true"></div>
+  <canvas id="panorama" aria-hidden="true"></canvas>
   <div hidden>
     <img id="sprite-cat-0" alt="" src="art/cat-0.png">
     <img id="sprite-cat-1" alt="" src="art/cat-1.png">
@@ -80,6 +66,7 @@
   </dialog>
 </main>
 <script src="digits.js"></script>
+<script src="scenery.js"></script>
 <script src="motion.js"></script>
 <script src="ledger.js"></script>
 <script src="growth.js"></script>

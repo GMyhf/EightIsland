@@ -217,7 +217,7 @@ function settingsView(){
  const why=blocked?'<p class="note">原存档无法读取：'+esc(blockedWhy)+'。此时导出备份得到的是原始内容，不会覆盖它。</p>':''
  const bak=backupRaw()
  const restore=bak?'<div class="rowtitle">迁移前备份</div><div class="storage"><button id="restore">恢复迁移前备份</button></div><p class="note">这是升级存档格式前自动留下的原始内容，恢复会覆盖当前记录。</p>':''
- return '<label>角色动画<small>关闭后只显示场景原画</small><input type="checkbox" id="sprites" '+(state.sprites?'checked':'')+'></label>'+
+ return '<label>角色动画<small>关闭后只显示静态风景</small><input type="checkbox" id="sprites" '+(state.sprites?'checked':'')+'></label>'+
   '<label>减少动态效果<small>保留计时和成长，停下角色与粒子动画</small><input type="checkbox" id="still" '+(state.still?'checked':'')+'></label>'+
   remindView()+
   '<div class="rowtitle">本地存档</div><div class="storage"><button id="export">导出备份</button><button id="import">导入存档</button></div><input id="file" hidden type="file" accept=".json,application/json"><div role="status" id="feedback"></div>'+
