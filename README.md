@@ -128,6 +128,9 @@ npm install --no-save playwright@1.66.0
 npx playwright install chromium
 node qa/check.cjs index.html     # 源码入口
 node qa/check.cjs                # 成品单文件
+node qa/pixel-grid.cjs           # 像素网格，只跑成品
+node qa/weapons.cjs index.html   # 武器与布局，源码入口
+node qa/weapons.cjs              # 武器与布局，成品
 ```
 
 这里固定 Playwright 版本，是因为本机实测 1.66.1 自带的 Chromium（构建 1260）启动时报 `spawn UNKNOWN`，1.66.0（构建 1259）正常。
