@@ -13,5 +13,6 @@ s=s.replace('</head>','<!--\n'+read('art/OFL.txt')+'\n-->\n</head>')
 s=re.sub(r'art/[a-z0-9-]+\.(?:svg|webp|png)',data_url,s)
 s=re.sub(r'<script src="([\w.-]+)"></script>',lambda m:'<script>\n'+read(m[1])+'\n</script>',s)
 out=Path(sys.argv[1]) if len(sys.argv)>1 else root/'八时岛V5.html'
-out.write_text(s,encoding='utf-8')
+with out.open('w',encoding='utf-8',newline='\n') as f:
+ f.write(s)
 print(out.name,len(s))

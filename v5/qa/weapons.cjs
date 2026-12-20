@@ -65,6 +65,7 @@ const assert=require('node:assert/strict')
   await p.evaluate(()=>sync())
   for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[667,375],[844,390],[768,1024],[1280,800],[1920,1080]]){
     await p.setViewportSize({width,height})
+    await p.evaluate(()=>dispatchEvent(new Event('resize')))
     await run(120)
     assert(await p.evaluate(()=>{
       const [a,t,b]=[...document.querySelectorAll('.actions button')].map(el=>el.getBoundingClientRect())
