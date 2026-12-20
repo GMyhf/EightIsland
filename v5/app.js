@@ -174,7 +174,6 @@ function sync(){
  }
  for(const [c,on] of Object.entries({playing:!!state.start,sprites:state.sprites,still:state.still}))
   document.body.classList.toggle(c,!!on)
- document.querySelectorAll('picture').forEach((el,i)=>el.hidden=i%3!==state.mode)
  tabs.forEach((el,i)=>el.setAttribute('aria-pressed',i===state.mode))
  $('#location').textContent=modes[state.mode][1]
  const label=state.start?'暂停计时':state.elapsed?'继续计时':['开始专注','开始休息','开始自由时光'][state.mode]

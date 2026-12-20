@@ -29,9 +29,7 @@ button:disabled{opacity:.55;cursor:default}
 button:active:not(:disabled){translate:0 2px}
 img,canvas{image-rendering:pixelated}
 [hidden],body:not(.sprites) #world{display:none!important}
-#world,#panorama,picture,picture img,#actors,.shade{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
-picture img{object-fit:cover;object-position:50% 65%}
-.shade{background:linear-gradient(to bottom,#050b27a1,rgba(9,17,44,.24) 23%,transparent 45%,transparent 67%,#050a224d 78%,#070d22bf)}
+#world,#panorama,#actors{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
 header,.brand,.tools,.tools button,h1,.focus,time,#toggle{display:flex;align-items:center;justify-content:center}
 header{position:absolute;top:max(env(safe-area-inset-top),3.7dvh);left:max(3.2vw,env(safe-area-inset-left));right:max(3.2vw,env(safe-area-inset-right));justify-content:space-between;font-family:var(--head)}
 .brand{font-size:clamp(28px,2.7vw,42px);gap:10px;letter-spacing:2px;color:#fff4cc;-webkit-text-stroke:.6px;text-shadow:0 3px #973e2c,0 6px #160f26,3px 0 #160f26,-3px 0 #160f26,0 -3px #160f26}
@@ -120,7 +118,6 @@ nav .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-
   time{--size:min(13.1vw,8.5dvh)}
   #toggle{top:73%;font-size:clamp(19px,5.15vw,26px);height:clamp(46px,6.8dvh,66px)}
   nav{bottom:max(3.7dvh,env(safe-area-inset-bottom));width:94%;gap:5px}
-  picture img{object-position:50% 61%}
   nav button{height:clamp(94px,13.4dvh,130px);grid-template-columns:auto auto;grid-template-rows:1fr auto auto;gap:4px 3px;padding:9px 10px 14px;justify-content:center}
   nav img{width:clamp(26px,7.8vw,40px);grid-row:auto}
   nav b{font-size:clamp(17px,4.7vw,24px)}
@@ -312,3 +309,11 @@ body > #toasts .tt{margin:0;max-width:22vw;text-wrap:pretty;line-height:1.35}
 @media(max-width:680px){
   #warning{top:11dvh;font-size:13px;line-height:1.3}
 }
+#actors,#panorama {width:var(--map-width,100%);height:var(--map-height,100%);image-rendering:pixelated}
+.tools button:before,nav button:before,#toggle:before {inset:var(--unit,3px)}
+.tools button:before,nav button:before {box-shadow:inset 0 0 0 var(--unit) #69779a,inset 0 calc(2 * var(--unit)) #445578,inset 0 calc(-2 * var(--unit)) #15152e}
+nav button[aria-pressed=true]:before {background:#363151;box-shadow:inset 0 0 0 var(--unit) var(--accent),inset 0 calc(2 * var(--unit)) #ffffff20,inset 0 calc(-2 * var(--unit)) #201a33}
+nav button[aria-pressed=true] .bar{background:#665a6f}
+nav button[aria-pressed=true]:after {content:'';position:absolute;top:8%;left:47%;width:6%;height:var(--unit);background:var(--light)}
+#toggle:before {box-shadow:inset 0 0 0 var(--unit) var(--rim),inset 0 calc(2 * var(--unit)) var(--light),inset 0 calc(-2 * var(--unit)) var(--rim)}
+#toggle{min-width:9.4em}

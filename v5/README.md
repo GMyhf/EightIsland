@@ -1,4 +1,4 @@
-# 八时岛 V5
+# 八时岛 V5.1
 
 基于 gyd-07/EightIsland 的 V4.3（a1f0123）。独立目录 v5/ 可以单独运行。
 
@@ -10,15 +10,18 @@
 
 ## 开发
 
-- `index.html` 和 `style.css` 负责首页、场景背景、控件与弹窗。横屏和竖屏分别使用三幅 WebP。主标题和按钮使用 Ark Pixel 12px，正文使用系统字体。
-- `motion.js` 在 Canvas 中绘制人物与特效。主角站定施法，脚底和影子共享地面坐标。普通攻击只展示命中，击败和钓获由结算事件触发。角色关闭时只显示风景，减少动态效果时保留角色。
+- `index.html` 和 `style.css` 负责首页、场景背景、控件与弹窗。主标题和按钮使用 Ark Pixel 12px，正文使用系统字体。
+- `scenery.js` 绘制林间遗迹、星落营地、暮光湖畔。调整窗口或切换场景时，背景按当前画幅重新布局，预留计时数字的空间。
+- `motion.js` 管理背景和角色两层 Canvas 的共用坐标。每个逻辑像素占整数个设备像素，关闭平滑。精灵按原尺寸绘制。新增人物或特效时沿用地面线 floor 和这套坐标，避免单独缩放或用 CSS 移动图层。界面图标单独使用 12×12 的底稿，字号和按钮尺寸按屏幕调整。
+- 主角站定施法，脚底和影子共享地面坐标。普通攻击只展示命中，击败和钓获由结算事件触发。角色关闭时只显示风景，减少动态效果时保留角色。
 - `art/` 含全部运行时美术和字体。`pixel-art.cjs` 为可选的精灵绘制源文件，安装 sharp 后可在此目录执行 `node pixel-art.cjs` 重绘 PNG。
 - `ledger.js`、`growth.js` 沿用 V4.3 的规则和奖励。`app.js` 驱动状态、计时、提醒、存档与页面同步。`panels.js` 负责成长手册、时间记录和小岛设置。
 - 运行 `python package.py` 重建离线文件。构建仅使用 Python 3 标准库，素材、字体和授权文本随文件内嵌。
+- `node qa/pixel-grid.cjs` 在六种视口、四种设备像素比下检查三个场景的画布是否对齐、覆盖屏幕、按整数倍绘制。使用内嵌素材的离线版，修改后请先重新打包。
 - `node qa/ledger.test.cjs` 执行三个时区的测试。配有 Playwright 和 Chromium 时，执行 `node qa/check.cjs` 检查单文件，或 `node qa/check.cjs index.html` 检查源码入口。可用 CHROME 环境变量指定 Chromium 可执行文件。
 
 ## 素材与许可
 
-六幅原创新场景由 OpenAI 图像生成工具绘制。人物、宠物、怪物、鱼与图标由本版的像素绘制脚本生成。字体为 [Ark Pixel Font](https://github.com/TakWolf/ark-pixel-font) 的简体中文 12px 比例版，按 SIL OFL 1.1 发布，见 `art/OFL.txt`。原项目采用根目录 LICENSE 中的许可。
+本版场景由原创程序绘制，已移除 V5 旧版的六张背景图片。人物、宠物、怪物、鱼与图标由本版的像素绘制脚本生成。字体为 [Ark Pixel Font](https://github.com/TakWolf/ark-pixel-font) 的简体中文 12px 比例版，按 SIL OFL 1.1 发布，见 `art/OFL.txt`。原项目采用根目录 LICENSE 中的许可。
 
 本版保留 V4.3 的奖励名称，包括「温泉印记」。休息场景已改为星落营地。
