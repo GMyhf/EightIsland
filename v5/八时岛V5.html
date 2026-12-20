@@ -71,8 +71,11 @@ time{
 }
 time svg{height:100%;overflow:visible;fill:currentColor;stroke:#151225;paint-order:stroke;stroke-width:.85px;stroke-linejoin:miter;shape-rendering:crispEdges}
 .sep{color:var(--accent);margin-inline:calc(.05 * var(--size))}
-#toggle{
+.actions{
   position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:clamp(6px,2vw,20px);
+}
+#toggle{
   gap:.55em;min-width:9.1em;white-space:nowrap;padding:0 1.15em .24em;
   font-size:clamp(20px,3.05dvh,32px);line-height:1;font-weight:400;-webkit-text-stroke:.45px;letter-spacing:.06em;
   height:clamp(50px,7.8dvh,80px);color:var(--key);text-shadow:0 2px var(--light);
@@ -125,7 +128,8 @@ nav .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-
   .focus{top:16.5%;gap:2.4dvh}
   h1{font-size:clamp(19px,5.5vw,28px)}
   time{--size:min(13.1vw,8.5dvh)}
-  #toggle{top:73%;font-size:clamp(19px,5.15vw,26px);height:clamp(46px,6.8dvh,66px)}
+  .actions{top:73%}
+  #toggle{font-size:clamp(19px,5.15vw,26px);height:clamp(46px,6.8dvh,66px)}
   nav{bottom:max(3.7dvh,env(safe-area-inset-bottom));width:94%;gap:5px}
   nav button{height:clamp(94px,13.4dvh,130px);grid-template-columns:auto auto;grid-template-rows:1fr auto auto;gap:4px 3px;padding:9px 10px 14px;justify-content:center}
   nav img{width:clamp(26px,7.8vw,40px);grid-row:auto}
@@ -136,7 +140,7 @@ nav .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-
 @media(max-height:680px) and (orientation:portrait){
   nav{bottom:max(2dvh,env(safe-area-inset-bottom));}
   nav button{height:clamp(76px,15dvh,96px);padding-block:5px 10px}
-  #toggle{top:72%}
+  .actions{top:72%}
 }
 @media(orientation:landscape) and (max-height:690px){
   header{top:3%;left:max(2vw,env(safe-area-inset-left));right:max(2vw,env(safe-area-inset-right))}
@@ -148,7 +152,8 @@ nav .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-
   .focus{top:6.5%;gap:1.6dvh}
   h1{font-size:clamp(15px,3.9dvh,23px)}
   time{--size:9.7dvh}
-  #toggle{height:clamp(34px,9dvh,52px);font-size:clamp(15px,3.7dvh,20px);top:73%}
+  #toggle{height:clamp(34px,9dvh,52px);font-size:clamp(15px,3.7dvh,20px)}
+  .actions{top:73%}
   nav{width:min(94%,820px);bottom:2.4dvh;gap:6px}
   nav button{height:clamp(51px,15.2dvh,76px);gap:2px 6px;padding:5px 12px 10px}
   nav b{font-size:clamp(14px,3.8dvh,21px)}
@@ -290,7 +295,8 @@ dialog .week button:hover{background:#303e60}
 }
 @media (max-height:510px) and (orientation:portrait){
   nav button{height:67px;padding-block:4px 8px;row-gap:1px}
-  #toggle{height:36px;font-size:16px;top:71%}
+  #toggle{height:36px;font-size:16px}
+  .actions{top:71%}
   .focus{top:17%;gap:8px}
   .tools button{height:38px;min-width:38px}
 }
@@ -326,6 +332,35 @@ nav button[aria-pressed=true] .bar{background:#665a6f}
 nav button[aria-pressed=true]:after {content:'';position:absolute;top:8%;left:47%;width:6%;height:var(--unit);background:var(--light)}
 #toggle:before {box-shadow:inset 0 0 0 var(--unit) var(--rim),inset 0 calc(2 * var(--unit)) var(--light),inset 0 calc(-2 * var(--unit)) var(--rim)}
 #toggle{min-width:9.4em}
+/* Keep the timer centred when the two loadout slots disappear. */
+body:not([data-mode="0"]) [data-weapon],body:not(.sprites) [data-weapon]{display:none}
+[data-weapon]{
+  --tint:#ffcd53;--inside:#543343;
+  position:relative;isolation:isolate;clip-path:var(--cut);display:flex;align-items:center;justify-content:center;
+  width:6.5em;height:clamp(46px,6.4dvh,66px);padding:0;gap:6px;
+  font:clamp(17px,2.2dvh,22px)/1 var(--head);
+  background:var(--edge);color:#e0e8ff;text-shadow:0 2px #151027
+}
+[data-weapon=sword]{--tint:#79eaff;--inside:#203963}
+[data-weapon]:before{
+  content:"";position:absolute;inset:3px;background:#232b4b;z-index:-1;clip-path:var(--cut);
+  box-shadow:inset 0 0 0 2px #697699,inset 0 -6px #161832
+}
+[data-weapon][aria-pressed=true]{color:var(--tint)}
+[data-weapon][aria-pressed=true]:before{
+  background:var(--inside);box-shadow:inset 0 0 0 3px var(--tint),inset 0 6px #ffffff38,inset 0 -6px #0e1138a6
+}
+[data-weapon] img{width:clamp(24px,3.6dvh,36px)}
+[data-weapon]:focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
+@media(max-width:620px),(max-height:530px){
+  [data-weapon]{height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
+  [data-weapon] span{display:none}
+  [data-weapon] img{width:60%}
+}
+@media(max-width:340px){
+  .actions{gap:5px}
+  #toggle{min-width:8.8em;padding-inline:.8em}
+}
 
 </style>
 <!--
@@ -446,11 +481,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <img id="sprite-bolt" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAD1BMVEVMaXH/8ZAZDyr/sy///O0bQEPxAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAADVJREFUCJljYIAAJiYoA8RmZITzmBhZ4BwMNlQTEzMEgHlgDiMjhMPAxMTEiDANFxvFRoRbACe4AH5I9wUGAAAAAElFTkSuQmCC">
     <img id="sprite-heart" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAD1BMVEVMaXEZDyr6OTuRHT///O3SydqPAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAADhJREFUCJltjkEKACAIBGfV/785MjOK9rDMIKhwR1IVyMyUNTnCVpSDvxzrDZvLikHuzfPk8wgwADGcAJFmaH4yAAAAAElFTkSuQmCC">
     <img id="sprite-mage-angler" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAATlBMVEVMaXGRHT//sy82IEL6OTv//O3/360ZDyr/4t7sq8KxdKX/rIQmiIynVjxRJDX/kFz/vYb/8ZD/sHb/36//kyf/kn/VaCNn78eAQEAYRWVd2GP1AAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAS5JREFUOI3V1MtyhCAQBVAeLZcGdNR5JPn/H011g1NmBq0sssktlIWnLqilxvyzANhNxwHHCGMQI59LqETk80aA46CJpxQb26j5hTuRUBdrziRiY9zwAcR2fT9zR4K9d76J4Qx67xaVKurgdwjybhlUctJDB14UAKqNiSOnHGPKLAMvbUSAlz16TgyAc84A8muhQvbee+aQw4AgGbqQiFm3H0JAhe+NBkI5CUwiHhU+3qB0ciKWGwn3++0Wgk6593SYKDFzCjk8k3uQBBJdWogo+I6zFrBkaR/be3/WVvqME4hu5Y+4wYlDR8rqHztpcb1e196HA6CUUuBaDqFpsJSyLKV8YV3XI6hF0+Scmya4/h6rnOd52uDnOI7jwRcrUGqU1HMf1n+TLtly4P4q34ifEmXVlv5LAAAAAElFTkSuQmCC">
-    <img id="sprite-mage-cast" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAATlBMVEVMaXGRHT//3602IEL6OTvsq8L//O0ZDyr/4t7/sy//8ZAmiIyxdKWnVjz/rIQYRWWAQEBRJDX/kFz/sHb/vYb/36//kn//kyfVaCNn78eHxPKnAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAW9JREFUOI2t1Nt2gyAQBVBuw2GQEK25tP//o10DaNSozUPPUnnZMgxLVOoVUAhQCiEQ1FlQJAIBfzFfEmaKPTexiSqlwDh3TYL5TVYXaubyzAysF4zQGDUcOMYYvTyWs0q7K0chMLP3flMdZC3bJnx7gZm3TsFajkWKoHox87YdOMvRF0mp3HKxdPIGy4yJAqUcQsqU8h6U0patpUQAKOcMIGuW6DUka60lMtl4GIlH1jUzlB0FkSyfjDGoEMjAarvhnAMoCUwiviv8rnDZiHOgBJJGzOPxfBpThrwDHTmXiCiZbObkUnnZSKEukXNfLWU12MI6p3PaLYL7/T5unFLQeg35CDpxr7BnjOP4BlH39WchtZY1Yh92XdfJI8auu7Ze1KZ0yQdQUg4IYxiYeRiuO5szBbjdbsMHUAm8TjmsrOS0L3IK0fd9L12U8bDy1E75/OVYncD+crlcZMY6HP3SADQo4wls+z6N5//I/8gvLkwY8SfQK2QAAAAASUVORK5CYII=">
-    <img id="sprite-mage-idle" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAATlBMVEVMaXGRHT//3602IEL6OTvsq8L//O0ZDyr/4t7/sy+xdKX/8ZAmiIynVjz/rIQYRWVRJDX/kFz/sHb/36//vYb/kn//kyeAQEDVaCNn78f3FyOWAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAW5JREFUOI2t1OtygyAQBWBuy+GixJpb+/4v2tlFItrodDo9Y+SHX9YFVKX+EgDdcBxQCFAKIdC5hEgEOq8IUPCScErRWKPqF+5EQlyoOZMIC6MFH0C06/1IdVF30NpoF+F7iLiRsDZmkSLqQbz4MfYSzsbsRVKSnxwABK5bClcrJgqUSgipEB8x55w9n15VYblHS4kAUCkFQJFy3vv+7jwZa4lMMR6G41EgHa6OOwCRtG+MQYVcUUmHDcI5B1BimFh8VvhZocxnhZRAPBFzvz8exshQ3kBHziUiSqaYVwoUdOTo1iNTl8i5jyXOOWN5uXXNMukKnXZ95CIgq70ujtZbGBly+l1pJfWa6GN1iFtX+/jqpMb1ep13rsFhGAY+5TwMlwo5m4dMsoXzPAv8+YzzVkVMU4xxmi71v3j7NuB2u00LlA3BwaeF4aXluZ+x2ndaww/N4acKeI7jOKKORx3Wigvk8di1e689HLn/yjdJsRgJHtvxlgAAAABJRU5ErkJggg==">
+    <img id="sprite-mage-brace" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAASFBMVEVMaXH/363/sy82IEL6OTv//O2RHT8ZDyr/4t7sq8KxdKUmiIz/rISnVjwYRWVRJDX/kFz/8ZD/vYb/kyf/kn+AQEDVaCNn78cdUPiTAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAStJREFUOI211OtuhCAQBWAYRg6DuFb20vd/04ZBralg98+eIJjwBRlvxnw0AA5DP5AQYAxCkGsJlQhyvSIgYdCES4qNbdS84S4k1IWaK4mwMllxB2KbP47SkBDnyK1iuILO0aJSRW1yhmBHy6BSoh7a0IK6YpQgMYUQk5SG5qUdOSdRAEhKCUD668q7UopxTsQmO8CWDCcIZgZEdPvWWlSIHowFxiJeFb5akCV6KYXYx+N+t1aHdN4jszBHEYk22T3pVLSuyVGYv9Yws3Wtm+OL1G6Pb74SdepXURvCe++hfQ0N5LvQ4/sgm86UZ+M9xnEcS7cs43jrflzAm9AARESYZyKaZ+r/LADknOcV3vDsSYByzrctRH34nLBnmqapC+vsv7DIrYLD6SfzAwL1EtRv1f6aAAAAAElFTkSuQmCC">
+    <img id="sprite-mage-stride" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAAS1BMVEVMaXH/363/sy82IEL6OTv//O2RHT8ZDyr/4t7sq8KxdKWnVjwmiIz/rISAQEAwIT9RJDX/kFz/8ZD/vYYYRWX/kyf/kn/VaCNn78digDL9AAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAATtJREFUOI211GFvgyAQBmA4Tl4OpThd2/3/X7pwamsruH3Y3qAkx5MTotGYXQDspnYgIcAYhCDnEioR5LwjIKHThFOKjW3U/MKdSKgLS84kwspkxQ2IbX0/S0VCnCO3iq4BARg4R5NKFcuQVwhmBjuaOpUS9dKBGtSOUYLEFEJMUgYOkNmVPTqJAkBSSgDS+1lQqDjnnIhNtoMt6Y5Qe4ro9q21WGCloylSYoGxiPsC71UokaUcxN5u16u1OqXjo70Xz1FEok32kVSDHojC/LGGma2rvUCVnvfx9W/HlzwVtaBZ5BbqyDegAfC1k01nDDAMw1Bu0zQMn/gLSESEcSSicWxDIGOe5/EHCOSc8zzPtCXn2g8IuFwuF5S1LVpAY3/P5LVQ6dj3ff+sHwqPOt7hW2G38Lr3Q+E/8g3uMBRXvEfG8QAAAABJRU5ErkJggg==">
+    <img id="sprite-mage-slash" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAAS1BMVEVMaXH/363/sy82IEL6OTv//O2RHT8ZDyr/4t7sq8KxdKWnVjwmiIz/rIQYRWWAQEBRJDX/kFz/8ZD/vYb/kyf/kn8wIT/VaCNn78cxrQcjAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAATxJREFUOI211OuOgyAQBWCYGTkMSnW1l33/J90A2rUFTf/0BCUZv4xgVGO+GgC76ThQ72EMvNdziSzh9bwjoL7L8acUG9uo+cCdSGTnS84k/Mp0xQcQ2/X9rA0JZSZeRXcGmWnOMosy9A0CgDDNXZYa8pEHXp2IQErHoF5D9D5ETQM1BKc1sgYFoDFGAPH9zpKizMyqNtoONqWroEGiqnn51loUWHc0uaeGBEMSjwIfNTQQDaJpI/Z2u16tzVNsQpGgqsFG+0ysb+0cIEFFftaIiOVGQ+ecg3Oyj2u+EkX+KzqABpk+Qx25NjQGDr87eeiMAYZhGNJpnofhcvhx4TMI3O8gIsI0EdE0Ee6t3wUwjuOIZVmmFV5SBfUTL92WZblsyYUGHPu+79OrvqUUGjt5h6XQ2vPr2qvCN/IH4xwUE3uDshsAAAAASUVORK5CYII=">
+    <img id="sprite-mage-cast" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAASFBMVEVMaXH/sy+RHT82IELsq8L//O3/360ZDyr/4t76OTuxdKWnVjwmiIz/rIQYRWWAQEBRJDX/kFz/8ZD/vYb/kyf/kn/VaCNn78fSI2lPAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAStJREFUOI211N1ugzAMBeAYm5w4kMKg7d7/Tac4sFKRZtzsKOCLfHJ+JHDuFUgIcA4hCFwrMIkgwF+st4Qmxc526i64hoS5UNKSCBuTDX+A2OePVSoSwky8ib4FmWkxaaIMOUMo09KblGiPDdSgdYwSJKYQYpI8UF2aiVmiAJCUEoBUPzUzs4hPvofP6c8QgIOIbd97jwLPHaGqgMQMYxbPAp9VKBGSD+Ifj/vdeyupAlVUo4hEn/xv0nmPmWoU1a8tquq5douWTo/pqpfTde+QPkHN7hXqqatB2Cy+D7Lq3AbHcRzza1nG8Vb/uGC5AHMAIiLMMxHNcwM6YF3X+QJ0Gd72tH4VoEOaHTFN05SPVar7DEurvbY6DsMw5I5WGxAbLLW1yZxX/e/8AAGhE7hx3sVZAAAAAElFTkSuQmCC">
+    <img id="sprite-mage-idle" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAASFBMVEVMaXGRHT//sy82IELsq8L//O3/360ZDyr/4t76OTuxdKWnVjwmiIz/rIQYRWVRJDX/kFz/8ZD/vYb/kyf/kn+AQEDVaCNn78d23x3rAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAASZJREFUOI211OuOhCAMBWBsK4eijCtz2fd/0w0VZ9zIkMkme4L2B18qENW5vwTAobwPJAQ4hxCkL2ESQfodAQmjJXQpdrZT94HrSJgLW3oSoTKp+A3EPn+s0pAQZuIqxh5kptWkiW3IGUKZ1tGkRLtsoAWtY5QgMYUQk5SB5qOZmCUKAEkpAUjtXTMzi/jkR/iS8QzLSwURW773Hhs8d4SqAhILjEU8NvhoQomQshF/u12v3ltJDaiiGkUk+uSfSec1FqpRVL9qVNVz6xQtgx4zNA9nGH5Dege1uFdopKEFYbP4PsimcxXO8zyX27rO86X9ccHyASwBiIiwLES0LB3ogJzzUiH1fgHIOV/23Lst8Qz1WgL3aZom7LXXscKtdhZpedX/zg9WIxMZUgi0lAAAAABJRU5ErkJggg==">
     <img id="sprite-mage-sleep" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAARVBMVEVMaXGRHT82IEL/sy/6OTv/363//O0ZDyr/4t7sq8L/rISxdKWnVjwmiIz/kFxRJDX/vYb/sHb/36+AQED/kn//8ZBn78cERo0KAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAShJREFUOI3V0tFugzAMBdDENr25CSyldPv/T51ioKvagPawl10lRIgj4xBC+GcB8LQcB0wJISAlnku4ROJ5RYDp4kmnFDvbafiFO5Fwl9acSaSNccMHEPvz55UdCYqobOJyBkX006WLdfAdwkQ/Ly5ZfPrAiwJga8XCxJJTKplt4KWaGSCtR2FhznmfCB1IERFyyMMjuQPNSG//h73DgEZZGizDICJNicgbbDVZjG0jw/3u1dqSe1+HZoVkOesxbG0Wmn1sMbNBOi5GIFq058Te+cW40ke0D4PLR9pJaezCgPb2r83dbrcZfRf8wKdpmqC6Qk/oS4fThHmeZyzLsvQloKqKWtWL+c1Ryev1WmtV1VqxjOM4HvTZYCvmZL0eb2j9jfccuL/KN56SEcivxH7pAAAAAElFTkSuQmCC">
-    <img id="sprite-mage-up" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAATlBMVEVMaXGRHT//3602IELsq8L6OTv//O0ZDyr/4t7/sy+xdKX/8ZAmiIynVjz/rIRRJDX/kFz/sHb/36//vYaAQEAYRWX/kn//kyfVaCNn78eq0nKrAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAXZJREFUOI2t1NlyhCAQBVCWhsuiGGdN/v9HU92gEitYeUiXIw+eujTgqFRXALphXKAQoBRCoGsJkQh0nQhQ8FLhkmJjG1V/cBcS4kKtK4nQGDU8gNie9yPVTT1Ba6NtwvcQ8YeEtTGLFFEv4s2PsZdwNmYvkpL85AIg8DhSuJqYKFAqIaRCfMWcc/Z821NhuUdLiQBQKQVAkTjv/TY7B/NirCUyxXgYLo8C6fBwzjmASNo3xqBCTlTS4QkmhonFZ4WfFcp6dugoaeKFmNfr/TZGhnKCCnCOnEtElEwxexUo6Mil25ol0yVy7qOVc85Y3m5da98czVJue8lDQHZ7P5oa2cHIEGjwOEBJ36bRWkcf2eHkWif46qTG7XZb68T9u8NxmKZp4lvO0/Q8oDq9uTjBdV3XU94mecewLDHGZXnWFvHbvxa43+9LD+Pg08JQDkKix07tswF4PC5hbO+9jEOngMc8zzPn1WEM0SCPY7c1eTQ7cv9V3wZ6GH6VgTYJAAAAAElFTkSuQmCC">
-    <img id="sprite-mage-wink" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAASFBMVEVMaXH/362RHT82IELsq8L6OTv//O0ZDyr/4t7/sy//rISxdKX/8ZAmiIynVjwYRWVRJDX/kFz/sHb/36//vYb/kn+AQEBn78cqUrwAAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAWJJREFUOI2t1GFzgyAMBmAlwZcAWmfb7f//012CVHTV2+32nsoHn8YA1q77SwA0w3nAIaDrEAJfS5hE4OuKAIfBEi4pKqu0+4W7kDAXSq4kwsp4xScQ9X47clnUAyQSWsXQQshOgkiySRPlYF18kVbCk+TBJCc77QBgcNtS+FIxceAUQ0iR9ZCccx708qoK0h6JE8cY6wktNwxD+3SdDBFzH/tXIqzDzWkHYLb2N/aCqBDee4CTwtT3RKSKiAq0+WyQE1gn0j+fVk2H+AZ69j4xczr26ETjao9KfWLvP9Z473vS5XYl66QL9M63sZuArfa2OM7toSjUtLtSS7otMkhxkL0rfXw10uF+vy8HV+E4jqNech7HW4Ga3Utm2cNlWQz+fMd1qwTzLCLzfCu/xdt/Ax6Px7xC2xCcfFoU3mo+jzPujp2W6Etz+qkCPqdpmlDGsw5LxRXqeO7qs7ceztx/5RvtKBd2vnoZxQAAAABJRU5ErkJggg==">
+    <img id="sprite-mage-up" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAASFBMVEVMaXH/363/sy82IEL6OTv//O2RHT8ZDyr/4t7sq8KxdKWnVjwmiIz/rIRRJDX/kFz/8ZD/vYYYRWWAQED/kyf/kn/VaCNn78dhmbiNAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAASxJREFUOI2109tyhCAMBmAIgZ+guNo99P3ftEPQXaci9ab/ILnwmwAejNkFwK6cBxIjjEGM0pdQiSj9joBEr4ldio1t1FxwHQl1saYnEVcmKz6B2O7vqzQkxDlyq/A96BzNKlXUIUcIdjR7lZL00oEW1I5JoqQcY8pSBppLO3JOkgCQnDOA/NuVb6UcxjkRm62HLfEHCGYGRHT71lpUiDOYCkxFvCp8tSBLClIOYp/Px8NaLfm4R2ZhTiKSbLbv5MOhtScnYb6tYWbrWg8nFKnTO6H5SdRbH0VtiBBCgM415CmcwoDvnWw6U95NCBjHcSzTPI/j1+nPBVyEBiAiwjQR0TR1oAGWZZkuQFMgbenCXe737tqkrbbagfdhGIbST2tv6RXW+tcmP/W/8wO07hL4s4MxRwAAAABJRU5ErkJggg==">
+    <img id="sprite-mage-wink" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAMAAADM4ogkAAAAQlBMVEVMaXGRHT82IEL/sy/6OTv/363//O0ZDyr/4t7sq8L/rISxdKWnVjwmiIwYRWVRJDX/kFz/8ZD/vYb/kn+AQEBn78ckUlO7AAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAARxJREFUOI211OFugzAMBOBgGy6XQBm0e/9XneJCy9aQVZN2CvhHPpkkAkL4SwAcynnAGBECYmRbwiUi2x0BxsETmxQ722l4wzUk3MV7WhJxY9zwCcQ+f6ysSFBEZRNDC4ro4tLFffAVwkSXwSWzXz5Qg94xMzKnGHNiGag+WlSEmSml/UJ11yIiZJ/6R9JPWF4qkL78J3uFMDOAucDc9yJSlIhUITNYNtJfr96tlFSBRrNMMv+yRivJNPvYYma91E7R09kxXfVwuu471DNoxT2jg3Y1CJ/F50FWXdjgNE1TuS3LNF3qHxc8b8ASQFUV86yq89yAAVjXdd6gtn4BWNf1sufWbIlHtNUSuI3jOGKvrY4bvNfGIj3P+t/5AnjSEp9Y509bAAAAAElFTkSuQmCC">
     <img id="sprite-slime-0-0" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAYCAMAAADTXB33AAAAJFBMVEVMaXEQWTkZDypCuECT6zXt/5NEui5kvDH//O3/8ZD/r2MSTzkGTpIGAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIJJREFUKJGN0tsOhCAMRVE4p06L/P//TqaClovJ7ESbdMUXMKW/A4DdMiWUUspsUFXg42ER1bqj66uKnXjV35NQjpYQL3KMBoqYdZFgoJiZhLohr5Rx0xQjAb5rIxBHYiRG4kLwx+WhzPP8LfpgbuQ2dMtiQdxi4/m+Sr+vq+nX2PQFfSYE43GFF2QAAAAASUVORK5CYII=">
     <img id="sprite-slime-0-1" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAYCAMAAADTXB33AAAAJFBMVEVMaXEZDypCuECT6zUQWTnt/5NEui5kvDH//O3/8ZASTzn/r2NUqg/YAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAINJREFUKJG10kEOAyEMA0DssE1g///fikBh08KxllCER7kgUvpzAGBXpoRSSvk2qCrw8uBHVOuO+lbFZqmn9hGEcs0IcZDraaCI2RKZBoqZSUg35B3lZshk7EW4iIBXY/BIXJQbtftnkNnJDSD8BGl2396MscT3Yp4vdZT58iOn3zHzBg8oBG7PPiLOAAAAAElFTkSuQmCC">
     <img id="sprite-slime-0-2" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAYCAMAAADTXB33AAAAJFBMVEVMaXEQWTkZDypCuECT6zXt/5NEui5kvDH//O3/8ZD/r2MSTzkGTpIGAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIRJREFUKJGN0dEOhCAMRFGY1m2B///fDXWjZcRkb6ImPSkPUsoaANAohqWgtdbYYGbAJ8JDzMaOzq0Ra48DZyPeLKJHpIIXOdggqu6n6GIQdXe9ug2VqSLREhEQ0/j8S5JJVhJAEY8KUe+x1PuUTHMtVS9iS0K2SNgd//pX+V3l7iZ3fQGXHwSyl6dtPgAAAABJRU5ErkJggg==">
@@ -474,7 +512,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <h1><i></i><span id="location">林间遗迹</span><i></i></h1>
     <time role="timer"></time>
   </section>
-  <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+  <div class="actions" role="group" aria-label="计时与武器">
+    <button data-weapon="wand" aria-pressed="true" aria-label="装备星杖" title="星杖 · 远程施法"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAGFBMVEVMaXH/8ZAZDyqRM1D/sy9O5/L//O36OTtDoWvYAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAEJJREFUCJlNjUEKADEIxJyo7f9/vHTVUi8mCNGsht4/6xpIohRpraNta0dfDI8dw5kOZXgmHcfDp4t0+cjzfZJm9gEysACjKJEIBQAAAABJRU5ErkJggg==" alt=""><span>星杖</span></button>
+    <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+    <button data-weapon="sword" aria-pressed="false" aria-label="装备霜刃剑" title="霜刃剑 · 突进斩击"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAHlBMVEVMaXEZDyq5VitHic3//O3/8ZCK3//6OTv/sy+RHT/ZbCpDAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAEFJREFUCJlNjkESgDAIxMgWBP7/YcexWLmQDDlgtgcYNNx9DL/W2nIYfhw6DYrM6Q1lftyt0K6qmjGqMDSnZ72/3EHmAO0oLucfAAAAAElFTkSuQmCC" alt=""><span>霜刃剑</span></button>
+  </div>
   <nav aria-label="今日时长与场景切换"></nav>
   <div id="warning" role="status" hidden></div>
   <dialog aria-labelledby="panelTitle">
@@ -973,6 +1015,196 @@ function drawScenery(canvas, mode, floor, safeY, safeX) {
 
 </script>
 <script>
+// Native pixel weapon art. Grip, blade and projectiles all use stage coordinates.
+function createArsenal({block,glow,spark,sprite,shadow,burst}) {
+  const ink='#190f2a', gold='#ffb630', white='#fffce6', ice='#80f3ff'
+  const {min,max,round,sin,cos,PI}=Math
+  const clamp=x=>min(1,max(0,x))
+  const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
+  const dot=(x,y,c)=>block(x,y,1,1,c)
+  function gem(x,y,r,c) {
+    for(let j=-r;j<=r;j++){
+      const half=r-Math.abs(j)
+      block(x-half,y+j,half*2+1,1,c)
+    }
+  }
+  function line(x,y,X,Y,r,c) {
+    const n=max(1,Math.ceil(Math.hypot(X-x,Y-y)))
+    for(let i=0;i<=n;i++)gem(x+(X-x)*i/n,y+(Y-y)*i/n,r,c)
+  }
+  function arm(x,y,hx,hy) {
+    line(x+5,y-10,hx,hy,3,ink)
+    line(x+5,y-10,hx,hy,2,'#187883')
+    line(x+5,y-11,hx,hy-1,1,'#50d7ba')
+  }
+  function fist(x,y) {
+    block(x-3,y-2,6,5,ink)
+    block(x-2,y-1,4,3,'#ff9459')
+    block(x-2,y-1,3,2,'#ffe0ad')
+    dot(x+1,y-1,white)
+  }
+  const starArt=[
+    '......l......',
+    '.....lyl.....',
+    '.....lyy.....',
+    '....lyyyg....',
+    'llllwwyyygggg',
+    '.lywwwwyyyyg.',
+    '..gywrwyygo..',
+    '...grprygo...',
+    '...gyrgygo...',
+    '...gyggggo...',
+    '..gggo.oggo..',
+    '..go.....oo..'
+  ]
+  const palette={l:'#fffb96',w:white,y:'#ffdc43',g:'#ff9424',o:'#be4823',p:'#fff6d4',r:'#f63254'}
+  function star(x,y) {
+    for(const outline of [true,false])starArt.forEach((row,j)=>{
+      for(let i=0;i<row.length;i++)if(row[i]!=='.'){
+        gem(x+i-6,y+j-6,outline?1:0,outline?ink:palette[row[i]])
+      }
+    })
+  }
+  function caster(x,y,t,p,pose,enemy,targetY) {
+    const charge=ease(p/.38), release=ease((p-.38)/.11), back=ease((p-.84)/.34)
+    const held=charge-back, thrust=release-back
+    const breath=pose==='up'&&held<.4?1:0
+    const hx=x+11+round(held+thrust*3), hy=y-10-breath-round(held*5-thrust*4)
+    const tx=hx+round(6-3*held+8*thrust), ty=hy-round(14+held-thrust*6)
+    shadow(x,y,11)
+    sprite('mage-'+(held>.4?'cast':pose),x-16,y-34)
+    arm(x,y,hx,hy)
+    const bx=hx-round((tx-hx)*.38), by=hy+round((hy-ty)*.38)
+    line(bx,by,tx,ty,2,ink)
+    line(bx,by,tx,ty,1,'#a54139')
+    line(bx,by,tx,ty,0,gold)
+    gem(bx,by,1,gold)
+    const collarX=round(tx+(hx-tx)*.47), collarY=round(ty+(hy-ty)*.47)
+    gem(collarX,collarY,3,ink)
+    gem(collarX,collarY,2,gold)
+    gem(collarX,collarY,1,'#21c5ce')
+    dot(collarX,collarY,white)
+    fist(hx,hy)
+    glow(tx,ty,11+held*7,p<.47?'#ffcd3299':'#ffa4276b')
+    star(tx,ty)
+    if (t%2.4<.28)spark(tx+4,ty-5,1,white)
+    if (p<.47) {
+      for(let i=0;i<5;i++){
+        const a=i*PI*.4+p*5,r=16-12*charge
+        spark(tx+cos(a)*r,ty+sin(a)*r,i%2,white)
+      }
+      if(p>.2)spark(tx,ty,round(charge*3),white)
+    } else if(p<.86){
+      for(let j=7;j>=0;j--){
+        const u=clamp((p-.47)/.39-j*.042)
+        const px=tx+(enemy-tx)*u,py=ty+(targetY-ty)*u-6*sin(PI*u)
+        if(j)gem(px,py,j<4?2:1,j<4?'#ffcd42':'#ff783d')
+        else{
+          glow(px,py,13,'#ff9d34bb')
+          gem(px,py,4,'#ff9031')
+          gem(px,py,3,'#fff078')
+          spark(px,py,5,white)
+        }
+      }
+    }
+  }
+  // Rasterize the sword in the grip's coordinate frame. No image resampling.
+  function sword(x,y,angle,t) {
+    const dx=cos(angle),dy=sin(angle)
+    const at=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx]
+    const tip=at(24,0)
+    const shine=6+(t%3)*17
+    for(let j=min(-8,round(24*dy)-5);j<=max(8,round(24*dy)+5);j++){
+      for(let i=min(-8,round(24*dx)-5);i<=max(8,round(24*dx)+5);i++){
+        const u=i*dx+j*dy, v=j*dx-i*dy
+        const r=min(2.7,(24-u)*.52)
+        if(u<4||Math.abs(v)>r+1.12)continue
+        let c=ink
+        if(Math.abs(v)<=r)c=v<-.6||Math.abs(u-shine+v*.6)<1?'#f8ffff':v<.35?'#c1fbff':v<1.8?'#54cbff':'#3771ce'
+        dot(x+i,y+j,c)
+      }
+    }
+    for(const r of [2,1]){
+      line(...at(-5,0),...at(5,0),r,r===2?ink:'#91344c')
+      for(const s of [-1,1])line(...at(4,0),...at(6,s*5),r,r===2?ink:gold)
+    }
+    for(const s of [-1,1])line(...at(5,s*2),...at(7,s*5),0,'#fff090')
+    for(const u of [9,12,15])dot(...at(u,0),'#3781db')
+    gem(...at(-5,0),1,gold)
+    gem(...at(5,0),3,ink)
+    gem(...at(5,0),2,'#e7274a')
+    gem(...at(5,0),1,'#ff7452')
+    dot(...at(5,-1),white)
+    if(t%3<.35)spark(...tip,1,white)
+    fist(x,y)
+  }
+  function trail(x,y,angle,p) {
+    const fade=clamp((p-.57)/.16)
+    const span=(angle+1.55)*(1-fade)
+    for(let j=0;j<66;j++){
+      const f=j/65, a=angle-span*f, r=26+2*sin(f*PI)
+      const width=round((1-f*f)*(1-fade)*6)
+      for(let k=0;k<=width;k++){
+        const dist=r-k
+        dot(x+dist*cos(a),y+dist*sin(a),k===0?'#4976fa':k<=2?ice:k===3?white:'#43bbff')
+      }
+    }
+    for(let j=0;j<7;j++){
+      const a=angle-span*(j+1)/8,r=30+j%3
+      dot(x+r*cos(a),y+r*sin(a),ice)
+    }
+  }
+  function fighter(x,y,t,p,pose,enemy){
+    const prep=ease(p/.28),dash=ease((p-.27)/.24),cut=ease((p-.39)/.22)
+    const retreat=ease((p-.78)/.46)
+    const active=prep-retreat, stride=dash-retreat
+    const pivot=x+round(-2*(prep-dash)+(enemy-x-32)*stride)
+    const air=round(3*sin(dash*PI)+4*sin(retreat*PI))
+    const leg=active<.19?pose:cut>.58&&retreat<.12?'slash':dash>.15?'stride':'brace'
+    shadow(pivot,y,11-air*.42)
+    if(p>.31&&p<.72){
+      for(let i=0;i<5;i++){
+        const u=clamp((p-.31)*2.5)
+        block(pivot-17-round(u*9)-i%3,y-4-i*3,max(1,round((1-u)*10)),1,i%2?ice:'#ffb68b')
+      }
+    }
+    sprite('mage-'+leg,pivot-16,y-34-air)
+    const hx=pivot+11+round(2*active+3*stride)
+    const hy=y-air-10-(pose==='up'?1:0)-round(4*active-5*(cut-retreat))
+    arm(pivot,y-air,hx,hy)
+    const angle=-.91-.62*active+1.78*(cut-retreat)
+    if(p>.4&&p<.73)trail(hx,hy,angle,p)
+    sword(hx,hy,angle,t)
+    if(p>.49&&p<.72){
+      const f=(p-.49)/.23
+      const r=round(12*sin(f*PI))
+      line(enemy-r,y-10-r,enemy+r,y-10+r,1,ice)
+      line(enemy-r,y-10-r,enemy+r,y-10+r,0,white)
+      spark(enemy,y-10,round(6*(1-f)),white)
+    }
+  }
+  function draw({x,y,t,phase:p,enemy,weapon,reward,elite}){
+    const melee=weapon==='sword', impact=p-(melee ? .535 : .86)
+    const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
+    const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
+    const jump=t%2.6
+    const jumping=jump>.38&&jump<.86
+    const lift=jumping?8*sin(PI*(jump-.38)/.48)*(1-ease(p/.35)+ease((p-1)/.28)):0
+    const frame=hit||(jump>.18&&jump<.38)||(jump>.86&&jump<1.01)?1:lift>.01?2:0
+    if(!gone){
+      const recoil=hit?sin(impact*7.5)*(melee?6:4):0
+      shadow(enemy+recoil,y,11-lift*.4)
+      sprite('slime-'+(elite&&impact<0?1:0)+'-'+frame,enemy-13+recoil,y-23-lift)
+    }
+    if(melee)fighter(x,y,t,p,pose,enemy)
+    else caster(x,y,t,p,pose,enemy,y-10-lift)
+    if(hit||gone)burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':melee?ice:'#fff5ac')
+  }
+  return {draw}
+}
+
+</script>
+<script>
 // The renderer reads the current scene and celebrates ledger events. It owns no timer or rewards.
 const motion = (() => {
   const canvas = document.querySelector('#actors')
@@ -1080,47 +1312,28 @@ const motion = (() => {
       spark(x+Math.cos(a)*r,y+Math.sin(a)*r+9*progress*progress,progress<.45?1:0,color)
     }
   }
-  function battle(t,x,elapsed) {
-    const enemy = width/2 + Math.min(width*.201,height*.2)
-    const rewarded = award?.kind==='kill'
-    const phase = rewarded ? elapsed : running ? (t+1.9)%5.2 : 5
-    const casting=phase<.82
-    const impact=phase-.82
-    const up = Math.sin(t*4)>0
-    const pose=casting?'cast':t%4.5>4.32?'wink':up?'up':'idle'
-    const tipX=x+(casting?13:16), tipY=floor-(casting?27:up?21:20)
-    const hit=impact>=0 && impact<.42
-    const gone=rewarded && impact>=0 && impact<.96
-    const jump=t%2.6
-    const jumping=jump>.38 && jump<.86
-    const lift=jumping?8*Math.sin(pi*(jump-.38)/.48):0
-    const bounce=hit||(jump>.18 && jump<.38)||(jump>.86&&jump<1.01)
-    const frame=bounce?1:jumping?2:0
-    canvas.dataset.clip=phase<1.24?'attack':'idle'
-    shadow(x,floor,11)
-    sprite('mage-'+pose,x-16,floor-34)
-    if (!gone) {
-      shadow(enemy,floor,11-lift*.4)
-      const recoil=hit?Math.sin(impact*7.5)*4:0
-      sprite('slime-'+(rewarded&&award.value&&impact<0?1:0)+'-'+frame,
-        enemy-13+recoil, floor-23-lift)
+  const arsenal=createArsenal({block,glow,spark,sprite,shadow,burst})
+  let weapon='wand', lastSwing=null
+  function equip(next,preview=false){
+    weapon=next==='sword'?'sword':'wand'
+    canvas.dataset.equipped=weapon
+    if(mode!==0||!visible)return
+    const now=performance.now()
+    if(preview&&!award&&!still&&!reduced.matches){
+      lastSwing=now
     }
-    glow(tipX,tipY,casting?14:7,'#ffb4384d')
-    if (t%2.8<.5) spark(tipX+7,tipY-6,1,'#ffec6e')
-    if (phase<.35) {
-      for(let i=0;i<4;i++){
-        const a=i*pi/2+phase*6
-        spark(tipX+Math.cos(a)*(11-26*phase),tipY+Math.sin(a)*(11-26*phase),1,'#fff8b6')
-      }
-    } else if (phase<.82) {
-      for(let j=6;j>=0;j--){
-        const p=Math.max(0,(phase-.35)/.47-j*.035)
-        const px=tipX+(enemy-tipX)*p
-        const py=tipY+(floor-10-lift-tipY)*p-9*Math.sin(p*pi)
-        if (!j) glow(px,py,12,'#ffc23788')
-        spark(px,py,j?1:4,j?'#ffb637':'#fffba0')
-      }
-    } else if (hit||gone) burst(enemy,floor-10-lift,impact / (gone ? .96 : .42),gone?'#ffec69':'#ecfff7')
+    draw(now)
+    schedule()
+  }
+  function battle(t,x,elapsed,now) {
+    const enemy = round(Math.min(width-18,Math.max(x+44,width/2+Math.min(width*.201,height*.2))))
+    const reward = award?.kind==='kill'
+    // Preview and combat share a swing clock independent of the scenery and ledger.
+    const since=lastSwing==null?Infinity:Math.max(0,now-lastSwing)/1000
+    const auto=running?(lastSwing==null?(t+1.9)%5.2:since%5.2):5
+    const phase=reward?elapsed:since<1.3?since:auto
+    canvas.dataset.clip=phase<1.26?'attack':'idle'
+    arsenal.draw({x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward,elite:reward&&award.value})
   }
   function rest(t,x) {
     canvas.dataset.clip='rest'
@@ -1165,6 +1378,7 @@ const motion = (() => {
     const frozen=still || reduced.matches
     const t=frozen ? 0 : Math.max(0, now-started)/1000
     if (award && (frozen||now-award.at>=1900)) award=null
+    if(frozen)lastSwing=null
     const elapsed=award ? Math.max(0, now-award.at)/1000 : 0
     ctx.clearRect(0,0,width,height)
     flames(t)
@@ -1175,7 +1389,7 @@ const motion = (() => {
     shadow(catX,floor+1,7)
     const catPose=mode===1?2:Math.floor(t*2)%2
     sprite('cat-'+catPose,catX-10,floor-16)
-    if(mode===0)battle(t,x,elapsed)
+    if(mode===0)battle(t,x,elapsed,now)
     if(mode===1)rest(t,x)
     if(mode===2)fish(t,x,elapsed)
   }
@@ -1194,7 +1408,8 @@ const motion = (() => {
   function sync(s) {
     visible=s.sprites
     still=s.still
-    if (mode!==s.mode || running!==!!s.start) {
+    if (mode!==s.mode || running!==!!s.start || !visible || still) {
+      lastSwing=null
       award=null
       started=performance.now()
     }
@@ -1206,14 +1421,17 @@ const motion = (() => {
   }
   function play(kind,value) {
     if (!visible || still || reduced.matches) return
-    if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) award={kind,value,at:performance.now()}
+    if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
+      lastSwing=performance.now()
+      award={kind,value,at:lastSwing,weapon}
+    }
   }
   addEventListener('resize',resize)
   addEventListener('pageshow',resize)
   document.addEventListener('visibilitychange',schedule)
   reduced.addEventListener('change',schedule)
   for(const image of assets.values()) image.addEventListener('load',schedule)
-  return {sync,play}
+  return {sync,play,equip}
 })()
 
 </script>
@@ -2003,6 +2221,27 @@ const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour
 const blankState=ledger.blankState
 const sumsOf=ledger.sumsOf
 let state=blankState(), blocked=false, blockedWhy='', unsaved=false, conflict=false, rawStored=null, loadWarnings=[], importWarnings=[], importPrefs=null, importPrefsError=''
+// Weapon choice is a device preference. Never write a timer revision for it.
+const weaponKey=key+'.weapon'
+const slots=[...document.querySelectorAll('[data-weapon]')]
+function selectWeapon(value,preview=false){
+ const weapon=value==='sword'?'sword':'wand'
+ for(const button of slots)button.setAttribute('aria-pressed',button.dataset.weapon===weapon)
+ motion.equip(weapon,preview)
+}
+function loadWeapon(){
+ let weapon='wand'
+ try{weapon=localStorage.getItem(weaponKey)}catch{}
+ selectWeapon(weapon)
+}
+loadWeapon()
+for(const button of slots)button.addEventListener('click',()=>{
+ if(conflict||state.mode!==0||!state.sprites)return
+ const weapon=button.dataset.weapon
+ selectWeapon(weapon,true)
+ try{localStorage.setItem(weaponKey,weapon)}catch{} // Still usable for this visit.
+})
+addEventListener('storage',e=>{if(e.key===weaponKey)loadWeapon()})
 function warn(text){
  const w=$('#warning');w.textContent=text;w.hidden=!text
 }
@@ -2062,7 +2301,7 @@ function storedRevision(){
 function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
- for(const tab of tabs)tab.disabled=value
+ for(const tab of [...tabs,...slots])tab.disabled=value
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。

@@ -105,47 +105,28 @@ const motion = (() => {
       spark(x+Math.cos(a)*r,y+Math.sin(a)*r+9*progress*progress,progress<.45?1:0,color)
     }
   }
-  function battle(t,x,elapsed) {
-    const enemy = width/2 + Math.min(width*.201,height*.2)
-    const rewarded = award?.kind==='kill'
-    const phase = rewarded ? elapsed : running ? (t+1.9)%5.2 : 5
-    const casting=phase<.82
-    const impact=phase-.82
-    const up = Math.sin(t*4)>0
-    const pose=casting?'cast':t%4.5>4.32?'wink':up?'up':'idle'
-    const tipX=x+(casting?13:16), tipY=floor-(casting?27:up?21:20)
-    const hit=impact>=0 && impact<.42
-    const gone=rewarded && impact>=0 && impact<.96
-    const jump=t%2.6
-    const jumping=jump>.38 && jump<.86
-    const lift=jumping?8*Math.sin(pi*(jump-.38)/.48):0
-    const bounce=hit||(jump>.18 && jump<.38)||(jump>.86&&jump<1.01)
-    const frame=bounce?1:jumping?2:0
-    canvas.dataset.clip=phase<1.24?'attack':'idle'
-    shadow(x,floor,11)
-    sprite('mage-'+pose,x-16,floor-34)
-    if (!gone) {
-      shadow(enemy,floor,11-lift*.4)
-      const recoil=hit?Math.sin(impact*7.5)*4:0
-      sprite('slime-'+(rewarded&&award.value&&impact<0?1:0)+'-'+frame,
-        enemy-13+recoil, floor-23-lift)
+  const arsenal=createArsenal({block,glow,spark,sprite,shadow,burst})
+  let weapon='wand', lastSwing=null
+  function equip(next,preview=false){
+    weapon=next==='sword'?'sword':'wand'
+    canvas.dataset.equipped=weapon
+    if(mode!==0||!visible)return
+    const now=performance.now()
+    if(preview&&!award&&!still&&!reduced.matches){
+      lastSwing=now
     }
-    glow(tipX,tipY,casting?14:7,'#ffb4384d')
-    if (t%2.8<.5) spark(tipX+7,tipY-6,1,'#ffec6e')
-    if (phase<.35) {
-      for(let i=0;i<4;i++){
-        const a=i*pi/2+phase*6
-        spark(tipX+Math.cos(a)*(11-26*phase),tipY+Math.sin(a)*(11-26*phase),1,'#fff8b6')
-      }
-    } else if (phase<.82) {
-      for(let j=6;j>=0;j--){
-        const p=Math.max(0,(phase-.35)/.47-j*.035)
-        const px=tipX+(enemy-tipX)*p
-        const py=tipY+(floor-10-lift-tipY)*p-9*Math.sin(p*pi)
-        if (!j) glow(px,py,12,'#ffc23788')
-        spark(px,py,j?1:4,j?'#ffb637':'#fffba0')
-      }
-    } else if (hit||gone) burst(enemy,floor-10-lift,impact / (gone ? .96 : .42),gone?'#ffec69':'#ecfff7')
+    draw(now)
+    schedule()
+  }
+  function battle(t,x,elapsed,now) {
+    const enemy = round(Math.min(width-18,Math.max(x+44,width/2+Math.min(width*.201,height*.2))))
+    const reward = award?.kind==='kill'
+    // Preview and combat share a swing clock independent of the scenery and ledger.
+    const since=lastSwing==null?Infinity:Math.max(0,now-lastSwing)/1000
+    const auto=running?(lastSwing==null?(t+1.9)%5.2:since%5.2):5
+    const phase=reward?elapsed:since<1.3?since:auto
+    canvas.dataset.clip=phase<1.26?'attack':'idle'
+    arsenal.draw({x:round(x),y:floor,t,phase,enemy,weapon:award?.weapon||weapon,reward,elite:reward&&award.value})
   }
   function rest(t,x) {
     canvas.dataset.clip='rest'
@@ -190,6 +171,7 @@ const motion = (() => {
     const frozen=still || reduced.matches
     const t=frozen ? 0 : Math.max(0, now-started)/1000
     if (award && (frozen||now-award.at>=1900)) award=null
+    if(frozen)lastSwing=null
     const elapsed=award ? Math.max(0, now-award.at)/1000 : 0
     ctx.clearRect(0,0,width,height)
     flames(t)
@@ -200,7 +182,7 @@ const motion = (() => {
     shadow(catX,floor+1,7)
     const catPose=mode===1?2:Math.floor(t*2)%2
     sprite('cat-'+catPose,catX-10,floor-16)
-    if(mode===0)battle(t,x,elapsed)
+    if(mode===0)battle(t,x,elapsed,now)
     if(mode===1)rest(t,x)
     if(mode===2)fish(t,x,elapsed)
   }
@@ -219,7 +201,8 @@ const motion = (() => {
   function sync(s) {
     visible=s.sprites
     still=s.still
-    if (mode!==s.mode || running!==!!s.start) {
+    if (mode!==s.mode || running!==!!s.start || !visible || still) {
+      lastSwing=null
       award=null
       started=performance.now()
     }
@@ -231,12 +214,15 @@ const motion = (() => {
   }
   function play(kind,value) {
     if (!visible || still || reduced.matches) return
-    if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) award={kind,value,at:performance.now()}
+    if ((kind==='kill'&&mode===0)||(kind==='catch'&&mode===2)) {
+      lastSwing=performance.now()
+      award={kind,value,at:lastSwing,weapon}
+    }
   }
   addEventListener('resize',resize)
   addEventListener('pageshow',resize)
   document.addEventListener('visibilitychange',schedule)
   reduced.addEventListener('change',schedule)
   for(const image of assets.values()) image.addEventListener('load',schedule)
-  return {sync,play}
+  return {sync,play,equip}
 })()

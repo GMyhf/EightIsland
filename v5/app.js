@@ -5,6 +5,27 @@ const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour
 const blankState=ledger.blankState
 const sumsOf=ledger.sumsOf
 let state=blankState(), blocked=false, blockedWhy='', unsaved=false, conflict=false, rawStored=null, loadWarnings=[], importWarnings=[], importPrefs=null, importPrefsError=''
+// Weapon choice is a device preference. Never write a timer revision for it.
+const weaponKey=key+'.weapon'
+const slots=[...document.querySelectorAll('[data-weapon]')]
+function selectWeapon(value,preview=false){
+ const weapon=value==='sword'?'sword':'wand'
+ for(const button of slots)button.setAttribute('aria-pressed',button.dataset.weapon===weapon)
+ motion.equip(weapon,preview)
+}
+function loadWeapon(){
+ let weapon='wand'
+ try{weapon=localStorage.getItem(weaponKey)}catch{}
+ selectWeapon(weapon)
+}
+loadWeapon()
+for(const button of slots)button.addEventListener('click',()=>{
+ if(conflict||state.mode!==0||!state.sprites)return
+ const weapon=button.dataset.weapon
+ selectWeapon(weapon,true)
+ try{localStorage.setItem(weaponKey,weapon)}catch{} // Still usable for this visit.
+})
+addEventListener('storage',e=>{if(e.key===weaponKey)loadWeapon()})
 function warn(text){
  const w=$('#warning');w.textContent=text;w.hidden=!text
 }
@@ -64,7 +85,7 @@ function storedRevision(){
 function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
- for(const tab of tabs)tab.disabled=value
+ for(const tab of [...tabs,...slots])tab.disabled=value
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。

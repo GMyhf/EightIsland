@@ -46,16 +46,21 @@ function mage(pose) {
   begin(40,36)
   const nap=pose==='sleep', fishing=pose==='angler'
   const seated=nap||fishing, cast=pose==='cast'
-  const shift=seated?4:cast?-1:pose==='up'?0:1
+  const low=pose==='brace', stride=pose==='stride', slash=pose==='slash'
+  const shift=seated?4:cast?-1:low||slash?2:pose==='up'||stride?0:1
   const root=shift+1
-  const tail=cast||pose==='up'?17:19
+  const tail=stride?13:slash?16:cast||pose==='up'?17:19
   // A scarf ribbon, resting boots and a short travelling coat
   line(13,20+shift,4,tail,wine,4)
   line(12,20+shift,3,tail,red,3)
   rect(1,tail-2,3,3,red)
   line(9,23+shift,3,tail+5,wine,2)
   rect(4,tail+4,4,1,red)
-  for(const x of seated?[15,21]:[10,18]){
+  if(stride||slash){
+    line(10,26,5,29,'30213f',3)
+    line(18,26,22,29,'30213f',3)
+  }
+  for(const x of seated?[15,21]:stride||slash?[4,21]:low?[8,19]:[10,18]){
     rect(x,29,6,4,outline)
     rect(x+1,29,4,3,'804040')
     rect(x+2,31,4,2,'a7563c')
@@ -117,21 +122,8 @@ function mage(pose) {
   rect(10,19+shift,13,3,red)
   rect(12,19+shift,8,1,'ff905c')
   star(20,22+shift,gold)
-  const hand=cast?19:23+shift
-  if(!seated){
-    const x=cast?29:32,y=cast?8:14+shift
-    line(x-1,y+3,23,30,outline,3)
-    line(x,y+3,24,30,gold)
-    rect(x-3,y+3,7,3,wine)
-    rect(x-2,y+4,5,1,gold)
-    for(const [j,n] of [0,1,1,5,4,3,3,3,3].entries()){
-      rect(x-n,y-5+j,2*n+1,1,gold)
-    }
-    rect(x-1,y+2,3,2,outline)
-    rect(x,y+1,1,1,outline)
-    rect(x-4,y-2,9,1,lemon)
-    star(x,y-1,light)
-  }
+  if(!seated)return exportArt('mage-'+pose)
+  const hand=23+shift
   tile(nap?16:22,hand-1,6,5,1,outline)
   rect(nap?17:23,hand,4,3,'ffb076')
   rect(nap?17:23,hand,3,2,'ffdfaf')
@@ -213,7 +205,16 @@ function fish(i) {
 function icon(name){
   // The small interface icons are drawn at their actual block count.
   begin(12,12)
-  if(name==='sword'){
+  if(name==='wand'){
+    line(1,9,7,3,'913350',2)
+    line(1,10,7,4,gold)
+    rect(1,9,2,2,lemon)
+    const rows=['...y...', '..yly..','yywwyyy','.ywrg.','..grg..','.g...g.']
+    rows.forEach((row,j)=>[...row].forEach((c,i)=>{
+      if(c!=='.')dot(i+4,j+1,({y:lemon,w:light,r:red,l:lemon,g:gold})[c])
+    }))
+    rect(4,6,2,2,'4ee7f2')
+  }else if(name==='sword'){
     line(4,6,9,1,'4789cd',2)
     line(4,6,9,1,'8adfff')
     line(4,5,8,1,light)
@@ -295,11 +296,11 @@ function icon(name){
   }
   return exportArt(name)
 }
-for(const pose of ['idle','up','wink','cast','sleep','angler'])mage(pose)
+for(const pose of ['idle','up','wink','cast','brace','stride','slash','sleep','angler'])mage(pose)
 for(let i=0;i<3;i++){
   cat(i)
   slime(0,i)
   slime(1,i)
 }
 for(let i=0;i<8;i++)fish(i)
-for(const name of ['sword','moon','pad','isle','book','gear','cup','heart','bolt'])icon(name)
+for(const name of ['wand','sword','moon','pad','isle','book','gear','cup','heart','bolt'])icon(name)

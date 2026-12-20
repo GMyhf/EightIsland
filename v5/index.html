@@ -26,6 +26,9 @@
     <img id="sprite-bolt" alt="" src="art/bolt.png">
     <img id="sprite-heart" alt="" src="art/heart.png">
     <img id="sprite-mage-angler" alt="" src="art/mage-angler.png">
+    <img id="sprite-mage-brace" alt="" src="art/mage-brace.png">
+    <img id="sprite-mage-stride" alt="" src="art/mage-stride.png">
+    <img id="sprite-mage-slash" alt="" src="art/mage-slash.png">
     <img id="sprite-mage-cast" alt="" src="art/mage-cast.png">
     <img id="sprite-mage-idle" alt="" src="art/mage-idle.png">
     <img id="sprite-mage-sleep" alt="" src="art/mage-sleep.png">
@@ -54,7 +57,11 @@
     <h1><i></i><span id="location">林间遗迹</span><i></i></h1>
     <time role="timer"></time>
   </section>
-  <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+  <div class="actions" role="group" aria-label="计时与武器">
+    <button data-weapon="wand" aria-pressed="true" aria-label="装备星杖" title="星杖 · 远程施法"><img src="art/wand.png" alt=""><span>星杖</span></button>
+    <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+    <button data-weapon="sword" aria-pressed="false" aria-label="装备霜刃剑" title="霜刃剑 · 突进斩击"><img src="art/sword.png" alt=""><span>霜刃剑</span></button>
+  </div>
   <nav aria-label="今日时长与场景切换"></nav>
   <div id="warning" role="status" hidden></div>
   <dialog aria-labelledby="panelTitle">
@@ -67,6 +74,7 @@
 </main>
 <script src="digits.js"></script>
 <script src="scenery.js"></script>
+<script src="weapons.js"></script>
 <script src="motion.js"></script>
 <script src="ledger.js"></script>
 <script src="growth.js"></script>
