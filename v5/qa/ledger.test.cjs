@@ -467,6 +467,17 @@ test('连续日只认真实正时长，第三天有间隔取首段起点，七�
  assert.equal(r.state.growth.ach.streak7.occurredAt,seven)
 })
 
+test('连续记录成就按历史最长连续天数：断了一天之后才结算，也照样发，达成时刻不变',()=>{
+ const d1=at(2026,3,2,9),d3=at(2026,3,4,9),later=at(2026,3,6,12)
+ const s=mk([[0,d1,d1+HOUR],[1,ledger.shiftDay(d1,1),ledger.shiftDay(d1,1)+HOUR],[2,d3,d3+HOUR]])
+ const live=settle(s,d3+HOUR),late=settle(s,later)
+ assert.equal(ledger.stats(s,later).streak,0)
+ assert.equal(ledger.stats(s,later).bestStreak,3)
+ assert.deepEqual(late.state.growth.ach.streak3,{occurredAt:d3,settledAt:later})
+ assert.equal(live.state.growth.ach.streak3.occurredAt,late.state.growth.ach.streak3.occurredAt)
+ assert.equal(late.state.growth.ach.streak7,undefined)
+})
+
 test('周起点：本地周一零点，周日归上一周，跨年与夏令时不错位',()=>{
  const mon=at(2026,3,16),sun=ledger.shiftDay(mon,6)
  assert.equal(ledger.weekStartOf(mon),mon)

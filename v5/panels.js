@@ -40,7 +40,8 @@ modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
 }
-modal.onclose=()=>{activePanel='';pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''}
+// close 事件是异步派发的：关掉后立刻又打开了另一个面板，就不能再清掉新面板的状态。
+modal.onclose=()=>{if(modal.open)return;activePanel='';pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''}
 function segmented(labels){
  return '<div class="segments">'+labels.map((t,i)=>'<button data-section="'+i+'" aria-pressed="'+(section===i)+'">'+t+'</button>').join('')+'</div>'
 }

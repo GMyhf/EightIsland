@@ -579,6 +579,15 @@ async function reminderExport(pg){
  await pg.click('.close')
 }
 
+// dialog 的 close 事件异步派发：关掉一个面板后同步打开另一个，旧的 close 不能清掉新面板的状态。
+async function reopenPanel(pg){
+ await pg.evaluate(()=>{openPanel('growth');modal.close();openPanel('history')})
+ await pg.waitForTimeout(120)
+ assert.equal(await pg.evaluate(()=>activePanel),'history')
+ await pg.click('#body [data-section="1"]')
+ assert.equal(await pg.evaluate(()=>[modal.open,section]).then(JSON.stringify),'[true,1]')
+}
+
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-gpu','--no-zygote']})
  try{
@@ -597,6 +606,7 @@ async function reminderExport(pg){
  await isolated(browser,file,reminderNoAudio,noAudioPrep)
  await isolated(browser,file,reminderClaimFails,remindPrep)
  await isolated(browser,file,reminderExport)
+ await isolated(browser,file,reopenPanel)
  await pg.goto(file)
  await pg.evaluate(()=>Promise.all([...document.images].map(im=>im.decode())))
  const read=fn=>pg.evaluate(fn),click=x=>pg.click(x,{timeout:3500})
