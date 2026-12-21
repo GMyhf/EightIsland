@@ -352,3 +352,45 @@ body:not([data-mode="0"]) [data-weapon],body:not(.sprites) [data-weapon]{display
   .actions{gap:5px}
   #toggle{min-width:8.8em;padding-inline:.8em}
 }
+/* Lake controls remain usable in scenery-only mode. */
+body:not([data-mode="2"]) .lakeAction{display:none}
+body[data-mode="2"][data-lake=sakura]{--accent:#ffb3d7;--light:#fff2e0;--rim:#bf597f;--key:#501b41}
+body[data-mode="2"][data-lake=ice]{--accent:#9deaff;--light:#ebffff;--rim:#478cca;--key:#142d54}
+body[data-mode="2"][data-lake=lights]{--accent:#ffbd62;--light:#fff2a2;--rim:#cc582c;--key:#501a2c}
+.lakeAction{
+  display:flex;align-items:center;justify-content:center;gap:.32em;flex:none;
+  font:clamp(17px,2.3dvh,22px)/1 var(--head);color:var(--paper);
+  width:5.6em;height:clamp(46px,6.4dvh,66px);padding:0;position:relative;isolation:isolate;
+  clip-path:var(--cut);background:var(--edge);text-shadow:0 2px #171329
+}
+.lakeAction:before{
+  position:absolute;inset:3px;content:"";z-index:-1;clip-path:var(--cut);
+  background:#253354;box-shadow:inset 0 0 0 2px #778bb0,inset 0 6px #485d82,inset 0 -6px #161832
+}
+.lakeAction:focus-visible:before{box-shadow:inset 0 0 0 3px #fff}
+.lakeAction img{width:1.65em}
+#fishGuide img{width:1.95em}
+.lakeList{display:grid;gap:9px}
+.lakeList button{
+  display:grid;grid-template-columns:40% 1fr auto;align-items:center;text-align:left;
+  padding:4px;gap:5%;font:clamp(18px,4.6vw,24px)/1.5 var(--head);background:#273654;border:2px solid #425575
+}
+.lakeList img{width:100%;max-height:10dvh;object-fit:cover}
+.lakeList strong{font:24px var(--head);margin-right:10px}
+.lakeList [aria-pressed=true]{border-color:var(--accent);background:#30455f;color:var(--accent)}
+.lakeList [aria-pressed=true] strong{font-size:15px}
+.waters{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.waters button{padding:8px 1px;line-height:1.2;font-size:14px;background:#273654;border:1px solid #465779}
+@media(max-width:465px){
+  .waters button{padding:6px max(4px,calc(50% - 1.3em));line-height:1.32}
+}
+.waters [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+dialog .dex div:not(.earned) img{filter:saturate(.86) brightness(.95)}
+@media(max-width:620px),(max-height:530px){
+  .lakeAction{height:clamp(43px,6.2dvh,56px);width:clamp(48px,15vw,76px);font-size:clamp(16px,4vw,19px)}
+  .lakeAction img{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+  .lakeAction{height:clamp(35px,9dvh,48px)}
+  .lakeList img{max-height:64px}
+}

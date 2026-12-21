@@ -65,9 +65,11 @@ const assert=require('node:assert/strict')
   await p.evaluate(()=>sync())
   for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[667,375],[844,390],[768,1024],[1280,800],[1920,1080]]){
     await p.setViewportSize({width,height})
+    // The browser dispatches resize on a real frame, independently of p.clock.
+    await p.waitForFunction(()=>document.querySelector("#actors").clientWidth>=innerWidth,null,{timeout:3000})
     await run(120)
     assert(await p.evaluate(()=>{
-      const [a,t,b]=[...document.querySelectorAll('.actions button')].map(el=>el.getBoundingClientRect())
+      const [a,t,b]=[...document.querySelectorAll('.actions [data-weapon],#toggle')].map(el=>el.getBoundingClientRect())
       const nav=document.querySelector('nav').getBoundingClientRect()
       const actor=document.querySelector('#actors')
       return a.left>=0&&a.right<t.left&&t.right<b.left&&b.right<=innerWidth+1&&

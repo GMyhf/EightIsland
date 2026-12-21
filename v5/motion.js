@@ -4,7 +4,7 @@ const motion = (() => {
   const ctx = canvas.getContext('2d')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const scene = document.querySelector('#panorama')
-  let fires = [], layout = ''
+  let fires = [], layout = '', lakeId='dusk'
   const assets = new Map([...document.querySelectorAll('img[id^="sprite-"]')]
     .map(image => [image.id.slice(7), image]))
   const round = Math.round
@@ -30,13 +30,13 @@ const motion = (() => {
     const clock=document.querySelector('time').getBoundingClientRect()
     const safeY=Math.ceil((clock.bottom+clock.height*.15)/scale)+2
     const safeX=Math.ceil(clock.width/(2*scale))+2
-    const key=[mode,width,height,floor,safeY,safeX].join(':')
+    const key=[mode,lakeId,width,height,floor,safeY,safeX].join(':')
     if(key!==layout){
       layout=key
       scene.width=canvas.width=width
       scene.height=canvas.height=height
       ctx.imageSmoothingEnabled=false
-      fires=drawScenery(scene,mode,floor,safeY,safeX)
+      fires=drawScenery(scene,mode,floor,safeY,safeX,lakeId)
     }
     schedule()
   }
@@ -144,6 +144,60 @@ const motion = (() => {
     const n=Math.max(Math.abs(dx),Math.abs(dy))
     for (let i=0; i<=n; i++)block(x+dx*i/n,y+dy*i/n,weight,weight,color)
   }
+  // Surface life is cosmetic. It never consumes a reward roll or a timer event.
+  function shoreline(t){
+    const snow=lakeId==='ice',pink=lakeId==='sakura'
+    if(pink||snow||lakeId==='lights'){
+      for(let i=0;i<width/6;i++){
+        const x=(width+i*53.78+Math.sin(i+t*.9)*6)%width
+        const y=(i*29.45+t*(snow?6:pink?8:-3)%floor+floor)%floor
+        if(y<height*.33)continue
+        if(snow)block(x,y,1,1,'#ebfaff')
+        else if(pink){
+          block(x,y,2,1,'#ffb8d3')
+          block(x+Math.cos(i+t),y+1,1,1,'#fff4ed')
+        }else{
+          if(y>floor-38)continue
+          block(x,y,2,3,'#ff7738');block(x,y+1,2,1,'#ffef94')
+        }
+      }
+    }else{
+      particles(t)
+      if(lakeId==='falls')for(const d of [.224,.78]){
+        const span=Math.min(16,width*.052)
+        for(let j=0;j<12;j++){
+          const x=width*d+span*Math.sin(j*49)
+          const p=(t*1.25+j*.43)%1
+          block(x,floor-27-(1-p)*(floor-24)*(d<.3?.22:.32),1,2+j%3,'#e3ffff99')
+          block(x,floor-24-6*Math.sin(p*pi),1,1,'#efffff')
+        }
+      }
+    }
+    const frozen=still||reduced.matches
+    if(award||frozen)return
+    const cycle=8,phase=t%cycle
+    const x=round(width*(width<188?.81:.77)),y=floor+7
+    const pool=ledger.lakeOf(lakeId).fish
+    if(phase<.48||phase>2.8)return
+    const p=(phase-.8)/1.45
+    if(p>=0&&p<=1){
+      ctx.save()
+      ctx.beginPath();ctx.rect(0,0,width,y);ctx.clip()
+      sprite(pool[Math.floor(t/cycle)%pool.length][1],x-14+(p-.5)*22,y+1-4*p*(1-p)*27)
+      ctx.restore()
+    }
+    for(const [at,X] of [[.73,x-11],[2.04,x+11]]){
+      const a=(phase-at)/.72
+      if(a<0||a>1)continue
+      ctx.globalAlpha=1-a
+      for(let d of [-1,1]){
+        block(X+d*a*10-4,y,8,1,'#dbfffc')
+        block(X+d*a*8,y-8*Math.sin(a*pi),2,2,'#dbfffc')
+        block(X+d*a*12,y-5*Math.sin(a*pi),1,1,'#fff')
+      }
+      ctx.globalAlpha=1
+    }
+  }
   function fish(t,x,elapsed) {
     const catchFish=award?.kind==='catch'
     canvas.dataset.clip=catchFish?'catch':'fishing'
@@ -175,7 +229,8 @@ const motion = (() => {
     const elapsed=award ? Math.max(0, now-award.at)/1000 : 0
     ctx.clearRect(0,0,width,height)
     flames(t)
-    particles(t)
+    if(mode===2)shoreline(t)
+    else particles(t)
     const distance=Math.min(width*.138,height*.178)
     const x=mode===0?width/2-distance:mode===1?width*.48:width/2-Math.min(width*.15,24)
     const catX=x-(mode===1?22:25)
@@ -201,11 +256,12 @@ const motion = (() => {
   function sync(s) {
     visible=s.sprites
     still=s.still
-    if (mode!==s.mode || running!==!!s.start || !visible || still) {
+    if (mode!==s.mode || lakeId!==s.lake || running!==!!s.start || !visible || still) {
       lastSwing=null
       award=null
       started=performance.now()
     }
+    lakeId=s.lake
     mode=s.mode
     running=!!s.start
     resize()

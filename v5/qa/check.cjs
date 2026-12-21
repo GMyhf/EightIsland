@@ -633,7 +633,7 @@ async function reminderExport(pg){
  await click('#slimeToggle')
  assert.equal(await pg.locator('.slimeDex div').count(),0)
  await click('.close')
- log('day and week navigation, 16 achievements, 8 species, loot row and slime dex')
+ log('day and week navigation, 16 achievements, 8 original lake species, loot row and slime dex')
  const result=await read(()=>{
   const d=dateStart(-1),min=60000
   const s=blankState()

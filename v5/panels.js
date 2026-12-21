@@ -6,13 +6,36 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const icon=i=>'<img class="mini" src="'+$('#icon'+i).src+'" alt="">'
 const local=t=>new Date(t).toTimeString().slice(0,5)
 const shortDate=t=>{const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日'}
-function openPanel(name){
+let guideLake
+function openPanel(name,initial=0){
  if(modal.open)return
- activePanel=name;section=0;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
+ $('#panelTitle').textContent={lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#changeLake').onclick=()=>openPanel('lakes')
+$('#fishGuide').onclick=()=>openPanel('growth',2)
+const previews=new Map()
+function lakePreview(lake){
+ if(!previews.has(lake.id)){
+  const scene=document.createElement('canvas')
+  scene.width=184;scene.height=162
+  drawScenery(scene,2,102,44,50,lake.id)
+  const thumb=document.createElement('canvas')
+  thumb.width=184;thumb.height=90
+  thumb.getContext('2d').drawImage(scene,0,-26)
+  previews.set(lake.id,thumb.toDataURL())
+ }
+ return previews.get(lake.id)
+}
+function lakeView(){
+ const left=ledger.summary(state,Date.now()).nextRewardMs.catch
+ return '<div class="lakeList">'+ledger.LAKES.map(l=>{
+  const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
+  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+lakePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'›')+'</strong></button>'
+ }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
+}
 modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
@@ -186,10 +209,13 @@ function growthView(){
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
   return '<div class="'+(a.earned?'earned':'')+'"><b>'+a.name+'</b><small>'+a.desc+'</small>'+(a.earned&&a.occurredAt?'<small>达成于 '+shortDate(a.occurredAt)+' '+local(a.occurredAt)+'</small>':'')+'</div>'
  }).join('')+'</div>'
- return html+'<div class="rowtitle">已发现 '+C.discovered+' / '+C.kinds.length+' 种<span>共 '+C.catches+' 尾</span></div><div class="dex">'+C.kinds.map(f=>{
+ const lake=ledger.lakeOf(guideLake),fish=C.kinds.filter(f=>lake.fish.some(k=>k[0]===f.name))
+ const tabs=ledger.LAKES.map(l=>'<button data-guide="'+l.id+'" aria-pressed="'+(l.id===lake.id)+'">'+l.name+'</button>').join('')
+ const gotHere=fish.filter(f=>f.n).length
+ return html+'<div class="waters">'+tabs+'</div><div class="rowtitle">'+lake.name+' '+gotHere+' / '+fish.length+'<span>全岛 '+C.discovered+' / '+C.kinds.length+' 种</span></div><div class="dex">'+fish.map(f=>{
   const got=f.n>0
-  return '<div class="'+(got?'earned':'')+'"><img alt="" src="'+$('#sprite-'+f.art).src+'"><b>'+f.name+'</b><small>'+(got?f.n+' 尾 · 最长 '+(f.max||'—')+' cm':'未发现 · '+Math.round(f.weight*100)+'%')+'</small>'+(got&&f.first?'<small>初遇于 '+shortDate(f.first)+'</small>':'')+'</div>'
- }).join('')+'</div><p class="note">自由时间每累计 30 分钟收获一尾。图中百分比为每次上钩时的出现概率。</p>'
+  return '<div class="'+(got?'earned':'')+'"><img alt="" src="'+$('#sprite-'+f.art).src+'"><b>'+f.name+'</b><small>'+(got?f.n+' 尾 · 最长 '+(f.max||'—')+' cm':'未发现')+'</small><small>上钩概率 '+Math.round(f.weight*100)+'%'+'</small>'+(got&&f.first?'<small>初遇于 '+shortDate(f.first)+'</small>':'')+'</div>'
+ }).join('')+'</div><p class="note">全岛共收获 '+C.catches+' 尾。每累计 30 分钟自由时间收获一尾。翻阅图鉴不会切换湖畔。</p>'
 }
 // 提醒偏好只写提醒键，不碰计时存档。保存失败时控件回到已保存的值，并留下可见提示与重试入口。
 function applyRemind(next){
@@ -225,9 +251,9 @@ function settingsView(){
   '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
 }
 function renderPanel(keep=false){
- const html={history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
@@ -237,6 +263,8 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(b.dataset.lake){travel(b.dataset.lake);return}
+ if(b.dataset.guide){guideLake=b.dataset.guide;renderPanel(true);return}
  if(b.dataset.section!=null){section=Number(b.dataset.section);offset=0;dropArm=null;renderPanel();return}
  if(b.dataset.step!=null){offset=Math.min(0,offset+Number(b.dataset.step));dropArm=null;renderPanel(true);return}
  if(b.dataset.day!=null){offset=Math.min(0,Number(b.dataset.day));section=0;dropArm=null;renderPanel();return}

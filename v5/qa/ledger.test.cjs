@@ -266,12 +266,36 @@ test('摘要字段齐全，单位为毫秒，事件 id 唯一',()=>{
  assert.equal(new Set(sum.events.map(e=>e.id)).size,sum.events.length)
 })
 
-test('常量没被改动：8 种鱼、权重合计 1、16 个成就 id',()=>{
- assert.equal(ledger.KINDS.length,8)
- assert.equal(Math.round(ledger.KINDS.reduce((s,k)=>s+k[2],0)*1000)/1000,1)
+test('五片水域各自权重合计 1，原湖 8 种，保留 16 个成就 id',()=>{
+ assert.equal(ledger.KINDS.length,24)
+ assert.equal(new Set(ledger.KINDS.map(k=>k[0])).size,24)
+ assert.deepEqual(ledger.LAKES.map(l=>l.fish.length),[8,4,4,4,4])
+ for(const lake of ledger.LAKES)assert.equal(Math.round(lake.fish.reduce((s,k)=>s+k[2],0)*1000)/1000,1)
  assert.deepEqual(ledger.ACHS.map(a=>a.id).sort(),
   ['day8','elite1','first','fish1','fish4','fish8','focus3','island5','marathon','rest3','slime10','slime100','slime50','streak3','streak7','triple'])
  assert.equal(ledger.NEED(2),60);assert.equal(ledger.NEED(3),180)
+})
+
+test('各湖鱼池互斥、全鱼种可达，旧档默认暮光，导入时保留湖泊和已得记录',()=>{
+ const a=at(2026,3,17,9,0),now=a+30*MIN,s=mk([[2,a,now]])
+ delete s.lake
+ assert.equal(ledger.normalizeSave(s,now).state.lake,'dusk')
+ for(const lake of ledger.LAKES){
+  s.lake=lake.id
+  let lower=0
+  for(const [name,art,p] of lake.fish){
+   const {state,result}=settle(s,now,()=>lower+p/2)
+   assert.equal(result.species[0].name,name)
+   assert.equal(result.species[0].art,art)
+   assert.equal(state.growth.events[0].payload.lake,lake.id)
+   const saved=ledger.normalizeSave(JSON.stringify(state),now)
+   assert(saved.ok);assert.equal(saved.state.lake,lake.id)
+   assert.deepEqual(saved.warnings,[])
+   assert.equal(saved.state.growth.fish[name].n,1)
+   assert.equal(settle(saved.state,now).result.catches,0)
+   lower+=p
+  }
+ }
 })
 
 test('温泉印记跨零点：23:50 睡到次日 07:50 共 16 枚，前一天记 10 分钟，全部归属次日',()=>{
@@ -608,7 +632,7 @@ test('周收集物：未知鱼种照常计入首次发现并标注未知，不�
  const w=ledger.weekCollection(s,mon,now)
  assert.deepEqual(w.species,[{name:'不存在的鱼',known:false,at:mon+5*MIN}])
  const sum=ledger.summary(s,now)
- assert.equal(sum.collection.kinds.length,8)
+ assert.equal(sum.collection.kinds.length,24)
  assert.equal(sum.collection.discovered,0)
 })
 
