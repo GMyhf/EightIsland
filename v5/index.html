@@ -22,6 +22,22 @@
     <img id="sprite-fish-05" alt="" src="art/fish-05.png">
     <img id="sprite-fish-06" alt="" src="art/fish-06.png">
     <img id="sprite-fish-07" alt="" src="art/fish-07.png">
+    <img id="sprite-fish-09" alt="" src="art/fish-09.png">
+    <img id="sprite-fish-10" alt="" src="art/fish-10.png">
+    <img id="sprite-fish-11" alt="" src="art/fish-11.png">
+    <img id="sprite-fish-12" alt="" src="art/fish-12.png">
+    <img id="sprite-fish-13" alt="" src="art/fish-13.png">
+    <img id="sprite-fish-14" alt="" src="art/fish-14.png">
+    <img id="sprite-fish-15" alt="" src="art/fish-15.png">
+    <img id="sprite-fish-16" alt="" src="art/fish-16.png">
+    <img id="sprite-fish-17" alt="" src="art/fish-17.png">
+    <img id="sprite-fish-18" alt="" src="art/fish-18.png">
+    <img id="sprite-fish-19" alt="" src="art/fish-19.png">
+    <img id="sprite-fish-20" alt="" src="art/fish-20.png">
+    <img id="sprite-fish-21" alt="" src="art/fish-21.png">
+    <img id="sprite-fish-22" alt="" src="art/fish-22.png">
+    <img id="sprite-fish-23" alt="" src="art/fish-23.png">
+    <img id="sprite-fish-24" alt="" src="art/fish-24.png">
     <img id="sprite-fish-08" alt="" src="art/fish-08.png">
     <img id="sprite-bolt" alt="" src="art/bolt.png">
     <img id="sprite-heart" alt="" src="art/heart.png">
@@ -57,9 +73,11 @@
     <h1><i></i><span id="location">林间遗迹</span><i></i></h1>
     <time role="timer"></time>
   </section>
-  <div class="actions" role="group" aria-label="计时与武器">
+  <div class="actions" role="group" aria-label="计时与场景操作">
     <button data-weapon="wand" aria-pressed="true" aria-label="装备星杖" title="星杖 · 远程施法"><img src="art/wand.png" alt=""><span>星杖</span></button>
+    <button id="changeLake" class="lakeAction" aria-label="换湖" title="选择湖畔"><img src="art/lakes.png" alt=""><span>换湖</span></button>
     <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+    <button id="fishGuide" class="lakeAction" aria-label="鱼图鉴" title="本湖鱼图鉴"><img src="art/fish-09.png" alt=""><span>图鉴</span></button>
     <button data-weapon="sword" aria-pressed="false" aria-label="装备霜刃剑" title="霜刃剑 · 突进斩击"><img src="art/sword.png" alt=""><span>霜刃剑</span></button>
   </div>
   <nav aria-label="今日时长与场景切换"></nav>
@@ -73,6 +91,7 @@
   </dialog>
 </main>
 <script src="digits.js"></script>
+<script src="lakes.js"></script>
 <script src="scenery.js"></script>
 <script src="weapons.js"></script>
 <script src="motion.js"></script>

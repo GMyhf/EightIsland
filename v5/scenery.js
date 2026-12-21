@@ -1,5 +1,5 @@
 // All scenery and actors use one grid. Round once when placing each block.
-function drawScenery(canvas, mode, floor, safeY, safeX) {
+function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
   const g = canvas.getContext('2d')
   const {width:w, height:h} = canvas
   const center = Math.floor(w/2)
@@ -404,16 +404,19 @@ function drawScenery(canvas, mode, floor, safeY, safeX) {
     for(let i=0;i<16;i++)grass(rand(w),floor+12+rand(7),'#24203c','#643956')
   }
   function lake() {
-    outdoors(true)
+    if(lakeId==='dusk')outdoors(true)
+    else paintLake(lakeId,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine})
+    const frost=lakeId==='ice',night=lakeId==='lights'
+    const deck=frost?['#3e567d','#768ead','#ddffff','#b1e4ff']:night?['#762438','#b94737','#ffad48','#ef692c']:['#9e4e3f','#d98550','#ffde84','#f8a75f']
     const end=center-3
     box(0,floor+4,end+1,6,ink)
     for(let x=end-13;x>-15;x-=14){
       box(x,floor-6,14,12,'#321d33')
-      box(x+1,floor-6,13,11,'#9e4e3f')
-      box(x+1,floor-6,13,9,'#d98550')
-      box(x+1,floor-6,13,1,'#ffde84')
-      box(x+2,floor+2,11,1,'#f8a75f')
-      box(x+3,floor-2,4,1,'#b65d3f')
+      box(x+1,floor-6,13,11,deck[0])
+      box(x+1,floor-6,13,9,deck[1])
+      box(x+1,floor-6,13,1,deck[2])
+      box(x+2,floor+2,11,1,deck[3])
+      box(x+3,floor-2,4,1,frost?'#4b698c':'#b65d3f')
       box(x+2,floor-4,1,1,'#502338')
       box(x+1,floor+6,13,2,'#743a42')
     }
@@ -425,6 +428,16 @@ function drawScenery(canvas, mode, floor, safeY, safeX) {
     }
     for(let i=0;i<9;i++){
       const x=w-5-rand(round(w*.26)),y=floor+8+rand(16)
+      if(frost){
+        bevel(x-5,y,11,4,2,'#4678ad');bevel(x-5,y-1,11,3,1,'#cdfcff')
+        continue
+      }
+      if(night){
+        if(i%2)continue
+        light(x,y-2,7,'#ff742980')
+        stripe(x,y,3,'#cc3637');stripe(x,y-1,2,'#ff9417');box(x-1,y-4,3,3,'#ffef8a')
+        continue
+      }
       oval(x,y,5,2,'#182747')
       oval(x,y-1,5,1,'#2a8a80')
       stripe(x-1,y-2,2,'#8ec477')

@@ -304,3 +304,121 @@ for(let i=0;i<3;i++){
 }
 for(let i=0;i<8;i++)fish(i)
 for(const name of ['wand','sword','moon','pad','isle','book','gear','cup','heart','bolt'])icon(name)
+
+// Lake species share the 28 × 20 catch frame. Draw back fins before the body.
+function lakeFish(id,base,shade,trim,belly='fff4d0'){
+  begin(28,20)
+  const oval=(x,y,a,b,c)=>{
+    for(let i=-b;i<=b;i++){
+      const r=Math.round(a*Math.sqrt(1-(i/(b+.2))**2))
+      rect(x-r,y+i,2*r+1,1,c)
+    }
+  }
+  function fan(x,y,X,Y,r){
+    for(let j=-r;j<=r;j++)line(x,y,X+Math.floor(Math.abs(j)*.45),Y+j,shade)
+    for(let j=-r+1;j<=r;j+=3)line(x,y,X+Math.floor(Math.abs(j)*.45)+1,Y+j,trim)
+  }
+  function eye(x,y){
+    rect(x,y,3,3,outline);dot(x,y,light)
+  }
+  function body(x,y,a,b){
+    oval(x,y,a,b,shade)
+    oval(x+1,y-1,a-1,b-1,base)
+    oval(x+1,y+b-2,a-3,1,belly)
+    rect(x-2,y-b+1,4,1,light)
+  }
+  function petal(x,y){
+    for(let d of [-1,1]){
+      rect(x+d*2-1,y-1,3,2,trim)
+      rect(x-1,y+d*2-1,2,3,trim)
+    }
+    rect(x-1,y-1,2,2,lemon)
+  }
+  switch(id){
+    case 9:
+      fan(11,10,1,10,5);oval(14,6,4,3,shade);body(16,10,9,6)
+      petal(13,10);eye(20,8);break
+    case 10:
+      fan(12,10,2,5,4);fan(12,10,2,14,4)
+      oval(16,5,4,3,shade);body(17,10,8,7)
+      oval(17,5,4,2,light);oval(13,12,3,2,trim);eye(20,8);break
+    case 11:
+      fan(14,10,4,4,3);fan(14,10,4,15,3)
+      fan(18,9,10,4,3);fan(18,10,10,15,3)
+      body(17,10,8,3);star(14,9);eye(20,8);break
+    case 12:
+      fan(12,10,2,10,6);oval(16,5,5,3,trim)
+      body(15,10,8,6);oval(13,11,3,2,trim)
+      oval(22,8,4,4,shade);oval(22,8,3,3,outline);rect(20,6,2,2,light);dot(23,9,trim)
+      star(14,7);break
+    case 13:
+      line(6,10,2,6,shade,2);line(6,10,2,13,shade,2)
+      fan(18,8,11,4,2);body(15,10,10,4)
+      for(let x of [10,13,16])line(x,7,x+1,10,trim,2)
+      eye(20,8);break
+    case 14:
+      fan(10,11,1,10,4);oval(14,8,7,3,shade);body(15,11,10,5)
+      oval(11,12,3,1,trim);eye(19,8)
+      line(22,12,26,10,light);line(22,13,26,16,trim);line(20,13,23,17,trim);break
+    case 15:
+      fan(11,10,2,10,3)
+      for(let i=0;i<12;i++)line(16,10,16+Math.round(10*Math.cos(i*.524)),10+Math.round(8*Math.sin(i*.524)),shade,1)
+      body(16,10,8,7);oval(16,13,6,3,belly)
+      for(let i of [11,14,17])rect(i,6+i%2*2,2,2,trim)
+      eye(20,8);break
+    case 16:
+      fan(15,9,7,4,3);line(7,10,2,5,shade,2);line(7,10,2,15,shade,2)
+      body(13,10,8,4);line(18,10,26,8,trim);line(18,9,26,8,light)
+      line(14,11,9,16,shade,2);eye(16,8);break
+    case 17:
+      fan(8,10,1,10,4);body(15,10,10,3)
+      line(11,10,8,14,shade);star(15,8,trim);eye(20,9);break
+    case 18:
+      fan(9,10,1,10,4);tile(10,3,6,4,1,shade);body(16,10,9,6)
+      for(let x of [10,13,16,18])rect(x,6+x%3,2,2,trim)
+      oval(14,11,3,1,shade);eye(20,8);break
+    case 19:
+      line(1,6,6,10,trim);line(5,10,15,10,shade,2)
+      for(const d of [-1,1]){
+        for(let i=0;i<9;i++){
+          rect(11-i,10+d*i,12-i,1,shade)
+          rect(12-i,10+d*i,10-i,1,i%4===2?trim:base)
+        }
+      }
+      body(18,10,7,4);star(14,9,trim);eye(20,8);break
+    case 20:
+      oval(5,7,2,4,shade);oval(9,6,3,2,base)
+      line(6,7,10,12,shade,3);body(16,11,8,6)
+      line(19,7,25,2,trim,2);line(20,7,25,2,light);eye(19,9)
+      oval(13,14,3,2,shade);star(13,9);break
+    case 21:
+      fan(10,10,1,10,5);tile(11,3,7,6,2,shade);body(16,10,9,5)
+      oval(14,9,2,3,trim);oval(19,6,2,1,trim);line(12,11,9,14,shade,2);eye(20,8);break
+    case 22:
+      fan(13,10,1,10,8);fan(20,7,10,4,2);fan(20,13,10,16,2)
+      body(18,10,7,4);line(16,12,10,15,base);eye(20,8);break
+    case 23:
+      fan(12,12,2,12,4);body(15,12,8,6)
+      line(16,7,19,2,shade,2);line(19,2,24,3,trim)
+      oval(24,4,2,2,trim);dot(24,4,light);eye(18,10);star(12,12,trim);break
+    case 24:
+      fan(10,10,1,10,6);fan(17,9,8,4,2);fan(18,11,8,15,2)
+      body(15,10,9,5)
+      for(let x=9;x<=15;x+=3){line(x,7,x+1,9,trim);line(x+1,9,x,11,shade)}
+      line(22,10,26,6,trim);line(22,11,26,13,trim);star(16,6);eye(19,8);break
+  }
+  return exportArt('fish-'+String(id).padStart(2,'0'))
+}
+;[
+ ['ff9ac5','cd487c','fff6fa'],['ff5e48','ae214f','ffb742'],['d3b3ff','7b4cb6','ffadf0'],['fff0e1','bc658d','ff7898'],
+ ['9cdc61','29856d','33754d'],['4bc5bd','214a6f','92f6d7'],['cced5c','488d4b','208163'],['51d0ff','21619a','a5fff3'],
+ ['dbf6ff','669de3','70fffe'],['9fbafa','47599d','45427c'],['56efd2','2c509d','cc80ff'],['a88de6','6153b0','ffdc86'],
+ ['fb543a','ae2443','fff4d5'],['544694','31204e','da63ae'],['f57e32','a22c53','ffe752'],['ffca43','bc4521','fff29a']
+].forEach((colors,i)=>lakeFish(9+i,...colors))
+begin(16,16)
+tile(2,2,12,12,2,'376894')
+tile(9,3,4,4,1,lemon)
+for(let i=0;i<6;i++)rect(6-i,4+i,1+i*2,1,i<2?light:'56d699')
+rect(2,10,12,3,'32adc4')
+rect(3,10,5,1,light);rect(9,12,4,1,mint)
+exportArt('lakes')

@@ -85,7 +85,7 @@ function storedRevision(){
 function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
- for(const tab of [...tabs,...slots])tab.disabled=value
+ for(const tab of [...tabs,...slots,$('#changeLake')])tab.disabled=value
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。
@@ -161,6 +161,28 @@ function transition(next,running){
  state=candidate
  sync();paintWarning();settleLocked()
 }
+// A catch already due must use the old pool, even between two five-second polls.
+// Keep start, elapsed, log and reminder segment intact when travelling.
+function travel(id){
+ return withLock(()=>{
+  if(reconcile()||conflict||state.mode!==ledger.FREE)return
+  const lake=ledger.lakeOf(id).id
+  if(lake===state.lake){modal.close();return}
+  const now=Date.now()
+  if(now<(state.start||state.log.at(-1)?.[2]||0))return warn('请先核对设备时间。')
+  if(ledger.computeDue(state,now).catches){
+   settle(now)
+   if(ledger.computeDue(state,now).catches)return
+  }
+  const next={...state,lake}
+  if(!blocked&&!save(next))return
+  state=next
+  const notices=modal.querySelector('#toasts')
+  if(notices)document.body.append(notices)
+  modal.close()
+  sync()
+ })
+}
 function tick(){
  const now=Date.now(),total=state.elapsed+(state.start?Math.max(0,now-state.start):0)
  const label=fmt(total),clock=$('time')
@@ -187,7 +209,11 @@ function tick(){
  })
 }
 function sync(){
- const sceneChanged=document.body.dataset.mode!==String(state.mode)
+ const sceneChanged=document.body.dataset.mode!==String(state.mode)||document.body.dataset.lake!==state.lake
+ document.body.dataset.lake=state.lake
+ const lake=ledger.lakeOf(state.lake)
+ modes[2][1]=lake.name
+ $('#fishGuide img').src=$('#sprite-'+lake.fish[0][1]).src
  document.body.dataset.mode=state.mode
  if(sceneChanged&&!state.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const scene=$('#panorama')
@@ -212,10 +238,13 @@ function paintBadges(now=Date.now()){
  $('#growth').title='成长手册 · '+L.title
  if(modal.open&&activePanel==='growth'&&section===0)renderPanel(true)
 }
-function settle(){
- const r=growth.settle(Date.now())
+function settle(now=Date.now()){
+ const r=growth.settle(now)
  if(r.kills)motion.play('kill',growth.takeElite())
- if(r.catches)motion.play('catch',r.species.at(-1)?.art)
+ if(r.catches){
+  motion.play('catch',r.species.at(-1)?.art)
+  if(modal.open&&(activePanel==='lakes'||(activePanel==='growth'&&section===2)))renderPanel(true)
+ }
  return r
 }
 // 结算走浏览器锁，锁内先重新读一遍最新存档，避免两个标签页同时发同一笔奖励。

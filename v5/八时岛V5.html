@@ -361,6 +361,48 @@ body:not([data-mode="0"]) [data-weapon],body:not(.sprites) [data-weapon]{display
   .actions{gap:5px}
   #toggle{min-width:8.8em;padding-inline:.8em}
 }
+/* Lake controls remain usable in scenery-only mode. */
+body:not([data-mode="2"]) .lakeAction{display:none}
+body[data-mode="2"][data-lake=sakura]{--accent:#ffb3d7;--light:#fff2e0;--rim:#bf597f;--key:#501b41}
+body[data-mode="2"][data-lake=ice]{--accent:#9deaff;--light:#ebffff;--rim:#478cca;--key:#142d54}
+body[data-mode="2"][data-lake=lights]{--accent:#ffbd62;--light:#fff2a2;--rim:#cc582c;--key:#501a2c}
+.lakeAction{
+  display:flex;align-items:center;justify-content:center;gap:.32em;flex:none;
+  font:clamp(17px,2.3dvh,22px)/1 var(--head);color:var(--paper);
+  width:5.6em;height:clamp(46px,6.4dvh,66px);padding:0;position:relative;isolation:isolate;
+  clip-path:var(--cut);background:var(--edge);text-shadow:0 2px #171329
+}
+.lakeAction:before{
+  position:absolute;inset:3px;content:"";z-index:-1;clip-path:var(--cut);
+  background:#253354;box-shadow:inset 0 0 0 2px #778bb0,inset 0 6px #485d82,inset 0 -6px #161832
+}
+.lakeAction:focus-visible:before{box-shadow:inset 0 0 0 3px #fff}
+.lakeAction img{width:1.65em}
+#fishGuide img{width:1.95em}
+.lakeList{display:grid;gap:9px}
+.lakeList button{
+  display:grid;grid-template-columns:40% 1fr auto;align-items:center;text-align:left;
+  padding:4px;gap:5%;font:clamp(18px,4.6vw,24px)/1.5 var(--head);background:#273654;border:2px solid #425575
+}
+.lakeList img{width:100%;max-height:10dvh;object-fit:cover}
+.lakeList strong{font:24px var(--head);margin-right:10px}
+.lakeList [aria-pressed=true]{border-color:var(--accent);background:#30455f;color:var(--accent)}
+.lakeList [aria-pressed=true] strong{font-size:15px}
+.waters{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.waters button{padding:8px 1px;line-height:1.2;font-size:14px;background:#273654;border:1px solid #465779}
+@media(max-width:465px){
+  .waters button{padding:6px max(4px,calc(50% - 1.3em));line-height:1.32}
+}
+.waters [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+dialog .dex div:not(.earned) img{filter:saturate(.86) brightness(.95)}
+@media(max-width:620px),(max-height:530px){
+  .lakeAction{height:clamp(43px,6.2dvh,56px);width:clamp(48px,15vw,76px);font-size:clamp(16px,4vw,19px)}
+  .lakeAction img{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+  .lakeAction{height:clamp(35px,9dvh,48px)}
+  .lakeList img{max-height:64px}
+}
 
 </style>
 <!--
@@ -477,6 +519,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <img id="sprite-fish-05" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAElBMVEVMaXGX7HMZDyoWhoH/8sL//O16BAxmAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAG5JREFUKJGdkVEOwCAIQ22Z97/ygogwNpdl/ZDoEwiltY+iasdExRcmck2nXSgCF3MGRwR6L5TWiRIoKK1T1HygSO+dhSJBVigA5p8B18A0mssvN3x8z7wzPY+lwjQGLCZE9ey+2zdXVva2X+J/ndQ8ApPOesb1AAAAAElFTkSuQmCC">
     <img id="sprite-fish-06" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXEZDyqiJFb/hlH/8sL/8ZD//O3tUG+4AAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAHtJREFUKJGlkUsSwCAIQw1puf+RO8pHtJ9Ns9DRJ+AkrU1hqFwUQYbwwUSeqiHC0KSwlxBS9TwXCpsDoSrpMChsjvcM6BT2DW5woZwQiq0xC8QOhaS/GTDNgNHaPp0Kb6Lyzvp6pDbW9wmXgf2Qzpdk3L7Mc830NeAfugClYwL8/7qgSQAAAABJRU5ErkJggg==">
     <img id="sprite-fish-07" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAElBMVEVMaXFloOkZDypCSJb/8sL//O09zPPoAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAHhJREFUKJGtkUkOwCAMA7ED//9ylQ2aqNzqA0JMbMlhjD9E1Y2JqlH6uDORYmeMUwSpTRlhFGCtRhlhclCnPJngYqN4QfJ4acEAYsbg7kSnOaPahbPhizam59TLVDWWfmOzNhnM8LJgX1+uwlUX7/bLf/GOzP7x+AC3FgKvZatnQgAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-09" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXEZDyr/msXNSHz/9vr/9ND//O3/8ZCWy4dnAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIVJREFUKJGtkcEOwzAIQ+PYo///x5WBNVurHCbNl0R6AYI9xn8EYI9I4vYAfZDktD44mHeYREQ0byYSA1W0lBSkxKyTbhCe5OK5YABFQVnklI5DybFgawul3OJrJt9tq/QJ14/c4FWa09s1lGxdk9Jlm+xHOtukPGvDr0xyxC4bZ7JN7QedeLUDR01sZSIAAAAASUVORK5CYII=">
+    <img id="sprite-fish-10" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXH/t0KuIU8ZDyr/Xkj//O3/9NDyKUWFAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJJJREFUKJF10lEOhDAIBFBmBvf+RzZA6dKY8mFMn7Q6aGYmu5c4VDofFdELEsnp4laRT5RvFslSFRXvXZnafYlLRQKhpA8sVW4Lgu5eHDdbEZ1MzHqk2QpM1IlZDuCLiKrr4j6zGr+YodaReezECny9bHwngF+VszEDyoQWRXVCHXzMpOmf/DmyGNp12Oe4r7/JC++iBGdUBHv5AAAAAElFTkSuQmCC">
+    <img id="sprite-fish-11" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXF7TLYZDyr/rfDTs///9ND//O3/8ZCe5bFMAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAItJREFUKJF1ktsOwyAMQ2s7g///4ynmUsbAqvzQo5gU93lSXHwXwen/TGD3A4TA5icIofspFuPZKQHJSBCtPVdIRdPK2Q6MqKWUEoWMWKbJnKql9rn03+iI+kkZztXoXMCoCQN63bbQiyZLorEwkswDHWkgv98/U74+HYrx9ZFHlkW6sluh97Kvv8kX5bsCkZ2gglIAAAAASUVORK5CYII=">
+    <img id="sprite-fish-12" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXH/eJgZDyr/8OG8ZY3/9ND//O3/8ZAOcRgcAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJRJREFUKJGV0VEOwzAIA9DaePT+N54MIe2kbdr800pPBEKO4/fQ+URwXpnrU9S8napfAgoHkDRM+SRKkZkZYaFWhSSAVXWGLXMr1bHlGSEWVjMK1SR2Zd1nUBIKAQzihpJMTs+zetLH+tzB+7RTeaF57tlXWfxwXLsXZKJU0Lm269La0PCu691Wc09R3d69ytfn/C9PT50D1E8A2ZMAAAAASUVORK5CYII=">
+    <img id="sprite-fish-13" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXGc3GEZDyophW0zdU3/9ND//O38qI3QAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAHdJREFUKJG1kUsOgCAMRJkP3v/IphQBTSRunHTR8KYfoJSP4o5pQym/U0rmE7MfUJJFrgaqzSIpITUNlMIu2LAP+zIMKiBhBA4y8KANdkXbAUufNkpXyN7YrhkVQK6ZM6V618KyeBLNZSOLu2WL2zusWdPmc/7XCdanApeg9RDSAAAAAElFTkSuQmCC">
+    <img id="sprite-fish-14" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXEZDyohSm9Lxb2S9tf/9ND//O0v6DSzAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIBJREFUKJHFkdsKwDAIQ2vM/P9PHsbaXWGPC5RSD6YYx/hZlrqVRhOkLtyQryJeOriBEHL3iIjmxQDSuikVZoknxDJsV11yJV9h2NHJ1Mk71FkSWzTCUZ+m7aSbRCfEslXzV33SjXNUXZp0QdDIc5Adn4yo8wy+jGid+duCPle4A/wXAx0zZjY+AAAAAElFTkSuQmCC">
+    <img id="sprite-fish-15" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXH/9NAZDypIjUvM7VwggWP//O3YsnrxAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAItJREFUKJGV0VkShDAIBNCkG3L/I1sN2cyMVsmnT5ZAKV8Cz98BAvjzBwjQFOCPArTWWgs+BMy0DBXvUECGuQ9llgY1RLZbmJVBd1JFU9ytARNJly9EoBRq11taVSRGUygvMkMyYt49c7Nare9hTHtDHu+8Y3/n3NCOc0Nrt8MPGVdR6G6P93y9+IwLGXwDeBqEc9EAAAAASUVORK5CYII=">
+    <img id="sprite-fish-16" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXFR0P8hYZoZDyr/9ND//O2l//PHmm3UAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAH5JREFUKJGF0NEOhTAIA9DRAv//yTdlczrvFnkx8dRKaG0M23mIsxJ5VuKgZOFWCbBqpVRyRVC1CdOsTilgFhExvM0OQjQmSLGCUyeSBZlXO1fMfP6YqGJ3B9zNtP+yErysP96m993+vtPmPbPeoezObM53ZzaHn5nDvBu/5gfzZwKTIMNfngAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-17" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXFmneMZDyrb9v//9NBw//7//O0VHW3uAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAGZJREFUKJHNkEESwCAIA00Q///kDkGs48Fjp3tkEQyt/Q/eHFiaxSYdzLqZuQXVQADuhIrDR9pomBJIVy+HhlBT3dOiT7QBkkj6ciF7uJCMnfIFIPf+FqwhW5rMSa04Uq4L3e70JQ8xPQH+GWB5dAAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-18" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXGfuvpHWZ0ZDyr/9NBFQnz//O3VqrRXAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIRJREFUKJGtkUkOwzAMAyOy9P+fXGitEdSHAOHJ0Eimlut6QyR5ZADA/xl0BnNtnAPN1lqreAXpD2aRmUmJE8qdAMnj0gYJUHK3hmaLTMroQ9VKij8oV8Dud4MoJZsv0DBNp3Jg/BvdevyT8rwapeZEkVSvpteO4Zl/v0q4no5zOMpjfQE+gQL4IGpUqgAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-19" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXEZDyosUJ1W79L/9NDMgP///O2XivtIAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAH5JREFUKJGNklkSwyAMQ5FU+f5H7tgQStqQVF8ePzTeaO1BALBllLjFoG4waNtXGIe3u7OB+QpeqDiCg8MZ9CSliIjOB3VRm3LlA/hQOOuQdBTFAlvmS8N5DSnplarelgVmTbJQarI5S5o7+mU1Z+p0ie8N/bfb+6s83HP3E97zMwKsPBYlrAAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-20" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXGojeYZDyphU7D/9ND/3Ib//O3/8ZDDfXVkAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIRJREFUKJGd0UsSxCAIBFC7QXL/G0+BwQ9mNWyS8oHVamt/FZlf3mY9FikiLA20viEA0vfwLh6GURw/7GltogjMzIBlzdE9x92AE0WAZ2DHhcBjocaId+6Ld5IVORMXjNNFpK1DtjuZqZJ3XKqqCjlsqaNqfYnQQWXuzRWzXy+Yub/lqh9muAL66YooVgAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-21" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXGuJEP/9NUZDyr7VDr/9ND//O31qvbdAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIBJREFUKJG1kEsSwzAIQyOJ5v5H7iBRJ+5Mu2q18IdngeE4fiNJnxmAd6obA7TZhdzMqork4gKdTHD8ZKsqVAAJDSN7rQqVC5GT0OCUQoWOrGqGumCLXyBj7YPrtfLJZI3IR2vYsnoziVYr6K7tHHJNUWBqv15sA5zpuet9sv/REzj6AvYWg4ewAAAAAElFTkSuQmCC">
+    <img id="sprite-fish-22" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXExIE5URpQZDyraY67/9ND//O1JPFwfAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJNJREFUKJGFkVEKBDEIQyfG9v5HXmLa6S4V1g8LviZIfJ5/xa9+MWhOsMNEsnremChKoMGExqynMM8PIlNTgcxEqDZn/bcGEXPOab5NIRWWKmKSprSbpNiQB7qKtzCXWHSoIkLJlO0rxTAco1JbvtqntoWRmSDffWyCEwM1R9KoIvrNdsfXhuvg+7Osk/UH9doX+gCjVgNr2RVfHAAAAABJRU5ErkJggg==">
+    <img id="sprite-fish-23" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXEZDyr1fjKiLFP/51L/9ND//O3+KtJzAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIxJREFUKJGVkdEOxSAIQ1fK+P9PXgqOafQ+3CZq4rFA6nX9KQC5jszdc50YSbEjBQm4xwYBpHF3AqCZiVXfcTvKWUSQNFOFwZhv5UpjHm9J0J3yzRoQJOkTC6ApBLOTeZkWqLEFPZKusK3lrLkm6FV3gz0taXdJQcxhah9I+pLrhF7cvjVb6ec/d6apBxy9Ayzg8XOJAAAAAElFTkSuQmCC">
+    <img id="sprite-fish-24" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXEZDyr/ykO8RSH/8pr/9ND//O3/8ZD0da4cAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAJRJREFUKJGNkdsOwyAMQ/Fl8P9/PDmhm6qu1aw8IJ3EgDPGP8IT0w1FQQN3Q5AstM7QCJQtcpG7oQ0RS4nknGsuRhhwGwqWTKaakZvZUuY2JSdAho19mchPAaB5wOgMnVvb9jDuiswKpSdDSb5aoZ1Jvl+Tm7QA7+dK+eeXqzKrpJBzwTKoEK/Z+hrt81Z2x9O2f+kNhS4DSdQrUHcAAAAASUVORK5CYII=">
     <img id="sprite-fish-08" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAFVBMVEVMaXEZDyrqVTr/7oL/8sL/8ZD//O1VOqrjAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAHZJREFUKJGlkVEOwCAIQ9d2cv8jL4o4NHNZsn5IzAsQ2uP4KDRtGJvwwsipG/4BqRByB1qVzEqZKHwRKDOpw6DwRT6zWIczlat2wrBQJYgVUhLJAce9cJrHDzPi/EqfWX3PoYXVesPFhGRuMj/si8jm2LYZ/tAFQrECyTsSHtYAAAAASUVORK5CYII=">
     <img id="sprite-bolt" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAD1BMVEVMaXH/8ZAZDyr/sy///O0bQEPxAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAADVJREFUCJljYIAAJiYoA8RmZITzmBhZ4BwMNlQTEzMEgHlgDiMjhMPAxMTEiDANFxvFRoRbACe4AH5I9wUGAAAAAElFTkSuQmCC">
     <img id="sprite-heart" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAD1BMVEVMaXEZDyr6OTuRHT///O3SydqPAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAADhJREFUCJltjkEKACAIBGfV/785MjOK9rDMIKhwR1IVyMyUNTnCVpSDvxzrDZvLikHuzfPk8wgwADGcAJFmaH4yAAAAAElFTkSuQmCC">
@@ -512,9 +570,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <h1><i></i><span id="location">林间遗迹</span><i></i></h1>
     <time role="timer"></time>
   </section>
-  <div class="actions" role="group" aria-label="计时与武器">
+  <div class="actions" role="group" aria-label="计时与场景操作">
     <button data-weapon="wand" aria-pressed="true" aria-label="装备星杖" title="星杖 · 远程施法"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAGFBMVEVMaXH/8ZAZDyqRM1D/sy9O5/L//O36OTtDoWvYAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAEJJREFUCJlNjUEKADEIxJyo7f9/vHTVUi8mCNGsht4/6xpIohRpraNta0dfDI8dw5kOZXgmHcfDp4t0+cjzfZJm9gEysACjKJEIBQAAAABJRU5ErkJggg==" alt=""><span>星杖</span></button>
+    <button id="changeLake" class="lakeAction" aria-label="换湖" title="选择湖畔"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEVMaXE3aJQZDypW1pkyrcT/8ZD//O1n78emKQvLAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAE9JREFUGJVtj0EOwCAIBCko/P/Hza5ri03nNhMlYPaHi8cvobJ9zlXoCVdByMwjBMAXBXrEHutyFu+OwhcjwSArNHqoqmIwf1ff13yPO7gB6+UB4lhCSfEAAAAASUVORK5CYII=" alt=""><span>换湖</span></button>
     <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
+    <button id="fishGuide" class="lakeAction" aria-label="鱼图鉴" title="本湖鱼图鉴"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAUCAMAAACpgK3LAAAAGFBMVEVMaXEZDyr/msXNSHz/9vr/9ND//O3/8ZCWy4dnAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAIVJREFUKJGtkcEOwzAIQ+PYo///x5WBNVurHCbNl0R6AYI9xn8EYI9I4vYAfZDktD44mHeYREQ0byYSA1W0lBSkxKyTbhCe5OK5YABFQVnklI5DybFgawul3OJrJt9tq/QJ14/c4FWa09s1lGxdk9Jlm+xHOtukPGvDr0xyxC4bZ7JN7QedeLUDR01sZSIAAAAASUVORK5CYII=" alt=""><span>图鉴</span></button>
     <button data-weapon="sword" aria-pressed="false" aria-label="装备霜刃剑" title="霜刃剑 · 突进斩击"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAMAAABhq6zVAAAAHlBMVEVMaXEZDyq5VitHic3//O3/8ZCK3//6OTv/sy+RHT/ZbCpDAAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAEFJREFUCJlNjkESgDAIxMgWBP7/YcexWLmQDDlgtgcYNNx9DL/W2nIYfhw6DYrM6Q1lftyt0K6qmjGqMDSnZ72/3EHmAO0oLucfAAAAAElFTkSuQmCC" alt=""><span>霜刃剑</span></button>
   </div>
   <nav aria-label="今日时长与场景切换"></nav>
@@ -549,8 +609,239 @@ function fmt(ms,sec=true){let t=Math.max(0,ms/1000);return pad(t/3600)+':'+pad(t
 
 </script>
 <script>
+// Backgrounds are rebuilt only on travel/resize. The guide uses the same renderer.
+function paintLake(id,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine}){
+  const R=Math.round, c=R(w/2), H=floor-24, tall=w<185
+  const rose=id==='sakura', frost=id==='ice', green=id==='falls'
+  const sky=rose?['#403868','#785992','#b77aba','#e796b8','#ffc4b8','#ffe8c7']:
+    green?['#0a2839','#145169','#268b98','#45b4ac','#94e1c2','#fff5b7']:
+    frost?['#0b112f','#162150','#203e71','#217790','#6dc8c3','#ffc4bb']:
+    ['#0e0e28','#19163d','#302260','#533175','#a24572','#ff8b64']
+  const water=rose?['#ffaac1','#de91bb','#ab79af','#775e9b','#504685','#413565']:
+    green?['#acffe1','#4ad8c7','#1dadae','#158392','#13516b','#0f3750']:
+    frost?['#a2ecff','#4eb9d7','#2879a6','#27568a','#233569','#162348']:
+    ['#e87552','#ac4e63','#783d64','#443168','#2c2453','#19183e']
+  const bands=[0,.24,.45,.62,.76,.88,1]
+  sky.forEach((color,i)=>{
+    const y=R(H*bands[i])
+    box(0,y,w,H-y,color)
+    if(i)for(let x=0;x<w;x+=5)box(x,y-rand(3),4+rand(12),4,color)
+  })
+  if(frost){
+    for(let x=0;x<w;x++){
+      const y=R(H*((tall?.57:.52)+.09*Math.sin(.032*x)+.045*Math.cos(.072*x)))
+      const depth=13+rand(14)+R(Math.cos(x*.1)*8)
+      for(let j=0;j<depth;j++){
+        g.globalAlpha=(1-j/depth)*.77
+        box(x,y-j,1,1,j<4?'#5cffc4':j<11?'#20ecf0':'#7a75ff')
+      }
+      g.globalAlpha=1
+      if(x%4!==0)box(x,y+1,1,1,'#91ffd873')
+    }
+  }
+  if(frost||id==='lights'){
+    for(let i=0;i<w*.54;i++){
+      const x=rand(w),y=rand(R(H*.73))
+      if(!rand(11))glint(x,y,'#fff8d1')
+      else box(x,y,1,1,choose(['#9ba3fc','#ffe9bf','#fffbd7']))
+    }
+  }else{
+    for(let i=0;i<w/12;i++){
+      const x=rand(w),y=R(H*.44)+rand(R(H*.4))
+      const col=rose?'#ffd9cf9e':'#ddfff080'
+      box(x-15,y,30,1,col);box(x-9,y-2,17,2,col);box(x-6,y-4,8,2,col)
+      box(x+11,y+3,9,1,col)
+    }
+  }
+  const sun=R(w*(rose?.61:green?.49:frost?.67:.57)),sy=H-R(H*(tall?.29:.24))
+  if(!green){
+    const r=rose?11:frost?7:10
+    light(sun,sy,3*r,frost?'#9aeaff70':'#ffcf8180')
+    for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+      if(i*i+j*j>r*r+2)continue
+      if(id==='lights'&&(i-4)**2+(j+3)**2<r*r-8)continue
+      box(sun+i,sy+j,1,1,frost?'#ddffff':'#fff8cb')
+    }
+  }
+  function peak(x,y,r,high,dark,snow){
+    for(let i=-r;i<=r;i++){
+      const top=y+R((H-y)*Math.abs(i)/r)+rand(3)
+      const left=i<Math.sin(i*.6)*3
+      box(x+i,top,1,H-top,left?high:dark)
+      if(top<y+R((H-y)*.34)+rand(4))box(x+i,top,1,2+rand(5),left?snow:high)
+    }
+  }
+  if(frost||rose){
+    if(frost)for(let x=-5;x<=w+15;x+=24+rand(20)){
+      peak(x,H-12-rand(17),28,'#677fb1','#45538a','#ccdafa')
+    }
+    peak(R(w*(frost?.27:.38)),H-R(H*(tall?.31:.28)),R(w*.22),frost?'#719dcc':'#ba8fbd',frost?'#384c90':'#9779ab','#fff7ef')
+    if(frost)peak(R(w*.85),H-25,34,'#6089c1','#334380','#e4faff')
+  }
+  const hills=rose?['#9b719f','#775588']:green?['#65c4a6','#348c81']:frost?['#405482','#202f61']:['#784270','#522e60']
+  for(let j=0;j<2;j++)for(let x=0;x<w;x++){
+    const d=Math.abs(c-x)/c
+    const ht=R((green?22:13)*(1-j*.38)*(.5+d)+Math.cos(x*.08+j)*3+Math.cos(x*.21)*1.3)+rand(2)
+    box(x,H-ht,1,ht,hills[j])
+  }
+  function crown(x,y,r,colors){
+    for(let j=0;j<3;j++){
+      const a=R(r*(1-.13*j))
+      oval(x,y-j*R(r*.25),a,R(a*.47),colors[j])
+      for(let i=0;i<11;i++){
+        const X=x+rand(a*2)-a,Y=y-j*R(r*.25)+rand(R(a*.62))-R(a*.35)
+        bevel(X-3,Y-2,4+rand(6),3+rand(4),2,colors[j])
+        if(j===2)box(X,Y-2,1+rand(4),1,colors[3])
+      }
+    }
+  }
+  function lantern(x,y,r){
+    light(x,y,r*5,'#ff8d2c83')
+    box(x-1,y-r-1,3,2,'#492342')
+    oval(x,y,r,r,'#e94b36');oval(x,y,r-1,r-1,'#ffab35')
+    stripe(x,y,r-1,'#fff496');box(x,y+r+1,1,r,'#ffb454')
+  }
+  function roof(x,y,r,night){
+    const bg=night?'#241732':'#66405d'
+    for(let i=-r;i<=r;i++){
+      const a=Math.abs(i)/r
+      const Y=y+R(r*.45*(a<.78?a:1.65-a*1.1))
+      box(x+i,Y,1,3,bg)
+      box(x+i,Y,1,1,night?'#87516b':'#b46370')
+    }
+    stripe(x,y+R(r*.39)+2,r-1,bg)
+    stripe(x,y+R(r*.39)+3,r-3,night?'#ff8e40':'#ffb38c')
+  }
+  function tower(x,y,n,night){
+    for(let j=0;j<n;j++){
+      const r=6+n-j,Y=y-8*j
+      box(x-r+3,Y-6,2*r-5,8,night?'#582039':'#9e465e')
+      for(let a=-r+4;a<=r-4;a+=3)box(x+a,Y-4,2,3,night?'#ffcb5a':'#ffe0ab')
+      roof(x,Y-8-R(r*.39),r,night)
+      if(night)for(let d of [-1,1])lantern(x+d*(r-1),Y-4,1)
+    }
+    box(x,y-n*8-8,1,6,'#492443');box(x,y-n*8-9,1,1,'#ffe089')
+  }
+  if(rose){
+    tower(R(w*.79),H-1,tall?4:3,false)
+    for(let x=0;x<w;x+=6)crown(x,H-1,4+rand(4),['#72345c','#b14b79','#ef7396','#ffd2b8'])
+    const X=R(w*.68),span=R(w*.25)
+    for(let x=-span;x<=span;x++){
+      const y=H-8+R(9*(x/span)**2)
+      box(X+x,y,1,3,'#782549');box(X+x,y,1,1,'#ff9864')
+      if(x%5===0)box(X+x,y-5,1,6,'#b83547')
+      box(X+x,y-4,1,1,'#e13e43')
+      if(Math.abs(x)>span*.78)box(X+x,y+2,1,6,'#612946')
+    }
+  }
+  if(green){
+    for(let x=0;x<w;x+=6)crown(x,H-7,7,['#126566','#189078','#4fbb83','#a1ef89'])
+    for(const d of [-1,1]){
+      const edge=d<0?0:w
+      const Y=H-R(H*(d===1?.39:.28))
+      for(let a=0;a<w*.43;a+=5){
+        const x=edge-d*a,y=Y+R(Math.max(0,a-w*.29)*1.25)+rand(4)
+        box(x-3,y,7,H-y+1,'#174555')
+        box(x-2,y,2+rand(3),rand(12)+8,'#246169')
+        box(x,y+5,1,rand(14)+3,'#39917c')
+        crown(x,y,6,['#124b52','#24835d','#75c84e','#daff80'])
+        line(x,y+1,x,y+4+rand(10),'#62b548')
+      }
+      const X=R(w*(d<0?.224:.78)),a=R(Math.min(w*.052,16))
+      for(let i=-a;i<=a;i++){
+        const y=Y+1+rand(3)
+        const color=Math.abs(i)>a-3?'#35bec1':choose(['#96ffee','#64e9e3','#c1fff2'])
+        box(X+i,y,1,H-y,color)
+        box(X+i,y-1,1,3+rand(6),'#dffff3')
+        box(X+i,H-2-rand(7),1,6,'#e5ffff')
+      }
+      for(let i=0;i<16;i++)oval(X+rand(2*a+8)-a-4,H-1-rand(3),3,1+rand(3),'#c1ffef')
+      light(X,H-4,24,'#68ffff80')
+    }
+  }
+  if(frost){
+    for(let x=0;x<w;x+=2+rand(3))pine(x,H,5+rand(9),'#122344','#a7d3e6')
+    const X=R(w*.78)
+    box(X-9,H-10,18,10,'#67394a');box(X+3,H-17,3,8,'#41243a')
+    for(let j=0;j<11;j++){
+      stripe(X,H-19+j,j+1,'#302345')
+      stripe(X,H-20+j,j+1,'#c2f5ff')
+    }
+    for(const i of [-6,2]){
+      box(X+i,H-7,4,4,'#ffa73a');box(X+i+1,H-7,1,4,'#ffe98a')
+      light(X+i+2,H-5,10,'#ff922a88')
+    }
+    box(0,H-2,w,2,'#c5faff')
+  }
+  if(id==='lights'){
+    for(let x=0;x<w;x+=9){
+      const y=H-6-rand(9)
+      box(x-5,y,11,H-y,'#361c41')
+      roof(x,y-3,7,true)
+      for(let i=-3;i<=3;i+=3)box(x+i,y+4,1,2+rand(3),'#ff9c41')
+    }
+    tower(R(w*.25),H-1,tall?Math.max(2,Math.min(5,Math.floor((H-safeY-10)/8))):4,true)
+    tower(R(w*.8),H-1,tall?Math.max(2,Math.min(4,Math.floor((H-safeY-10)/8))):3,true)
+    for(let x=0;x<w;x+=5){box(x,H-3,6,3,'#271735');box(x,H-4,3,1,'#ff8e2f')}
+    for(let x=4;x<w;x+=13+rand(9))lantern(x,H-6,2)
+  }
+  // Reflect thin staggered slices of the skyline on the water.
+  box(0,H,w,h-H,water.at(-1))
+  for(let i=0;i<45;i++){
+    box(0,H+i,w,1,water[Math.min(5,Math.floor(i/7))])
+    g.globalAlpha=.54*(1-i/45)
+    g.drawImage(g.canvas,0,H-1-i,w,1,rand(5)-2,H+i,w,1)
+  }
+  g.globalAlpha=1
+  for(let i=0;i<w*1.4;i++){
+    const x=rand(w),y=rand(44)
+    const shine=Math.abs(x-sun)<rand(14)+2 || (id==='lights'&&Math.abs(x-R(w*.8))<rand(12))
+    box(x,H+y,2+rand(7),1,shine?(frost||green?'#d5fff1':'#ffe494'):choose(['#fff9dc5e','#2115425e',water[rand(4)]]))
+  }
+  if(rose||green){
+    const cl=rose?['#63254f','#c14574','#ff83aa','#ffdeca']:['#0e3644','#126053','#26905e','#b1ee70']
+    for(const d of [-1,1]){
+      const x=d===1?0:w-1,y=H+13,k=R(w*(d===1?.19:.12))
+      const top=Math.max(tall?safeY+7:0,H-R(H*(d===1?.53:.42)))
+      line(x,y,x+d*6,top+14,'#2b1732',5)
+      line(x,top+25,x+d*k,top,'#2b1732',4)
+      line(x+d*3,top+15,x+d*3,top-10,'#2b1732',3)
+      for(let i=0;i<7;i++){
+        const X=x+d*R(k*i/6),Y=top+rand(9)-4
+        if(green)for(let j=0;j<4;j++)box(X+j*3,Y,1,7+rand(22),'#176253')
+        crown(X,Y,8+rand(6),cl)
+      }
+      crown(x,y-2,12,cl)
+    }
+  }else if(frost){
+    for(let i=0;i<4;i++)for(let x of [i*6,w-i*5])pine(x,H+12,Math.max(12,R(H*(tall?.56:.68))-i*11),'#132546','#a5e0ff')
+    for(let i=0;i<7;i++){
+      const x=rand(w),y=H+3+rand(9)
+      bevel(x,y,10,3,1,'#95d8f9');box(x+2,y,6,1,'#efffff')
+    }
+  }else{
+    for(const d of [-1,1]){
+      const x=d===1?0:w-1
+      box(x-4,0,8,H+15,'#20132e')
+      for(let i=0;i<(tall?3:4);i++){
+        const X=x+d*(8+i*10),Y=Math.max(tall?safeY:0,R(H*.39))+i*(tall?2:4)
+        line(X-d*10,Y-4,X,Y,'#34162e')
+        box(X,Y,1,5,'#34162e');lantern(X,Y+7,4-i%2)
+      }
+    }
+    const x=R(w*(tall?.8:.72))
+    bevel(x-13,H+8,27,5,2,'#24142e')
+    bevel(x-8,H+1,14,8,2,'#5e283b');roof(x-1,H-4,10,true)
+    for(let i of [-6,-2,2])box(x+i,H+4,3,4,'#ffbc4d')
+    lantern(x+9,H+5,2)
+    stripe(x,H+14,11,'#ef7041')
+  }
+}
+
+</script>
+<script>
 // All scenery and actors use one grid. Round once when placing each block.
-function drawScenery(canvas, mode, floor, safeY, safeX) {
+function drawScenery(canvas, mode, floor, safeY, safeX, lakeId='dusk') {
   const g = canvas.getContext('2d')
   const {width:w, height:h} = canvas
   const center = Math.floor(w/2)
@@ -955,16 +1246,19 @@ function drawScenery(canvas, mode, floor, safeY, safeX) {
     for(let i=0;i<16;i++)grass(rand(w),floor+12+rand(7),'#24203c','#643956')
   }
   function lake() {
-    outdoors(true)
+    if(lakeId==='dusk')outdoors(true)
+    else paintLake(lakeId,{g,w,h,floor,safeY,rand,choose,box,stripe,oval,bevel,line,glint,light,pine})
+    const frost=lakeId==='ice',night=lakeId==='lights'
+    const deck=frost?['#3e567d','#768ead','#ddffff','#b1e4ff']:night?['#762438','#b94737','#ffad48','#ef692c']:['#9e4e3f','#d98550','#ffde84','#f8a75f']
     const end=center-3
     box(0,floor+4,end+1,6,ink)
     for(let x=end-13;x>-15;x-=14){
       box(x,floor-6,14,12,'#321d33')
-      box(x+1,floor-6,13,11,'#9e4e3f')
-      box(x+1,floor-6,13,9,'#d98550')
-      box(x+1,floor-6,13,1,'#ffde84')
-      box(x+2,floor+2,11,1,'#f8a75f')
-      box(x+3,floor-2,4,1,'#b65d3f')
+      box(x+1,floor-6,13,11,deck[0])
+      box(x+1,floor-6,13,9,deck[1])
+      box(x+1,floor-6,13,1,deck[2])
+      box(x+2,floor+2,11,1,deck[3])
+      box(x+3,floor-2,4,1,frost?'#4b698c':'#b65d3f')
       box(x+2,floor-4,1,1,'#502338')
       box(x+1,floor+6,13,2,'#743a42')
     }
@@ -976,6 +1270,16 @@ function drawScenery(canvas, mode, floor, safeY, safeX) {
     }
     for(let i=0;i<9;i++){
       const x=w-5-rand(round(w*.26)),y=floor+8+rand(16)
+      if(frost){
+        bevel(x-5,y,11,4,2,'#4678ad');bevel(x-5,y-1,11,3,1,'#cdfcff')
+        continue
+      }
+      if(night){
+        if(i%2)continue
+        light(x,y-2,7,'#ff742980')
+        stripe(x,y,3,'#cc3637');stripe(x,y-1,2,'#ff9417');box(x-1,y-4,3,3,'#ffef8a')
+        continue
+      }
       oval(x,y,5,2,'#182747')
       oval(x,y-1,5,1,'#2a8a80')
       stripe(x-1,y-2,2,'#8ec477')
@@ -1211,7 +1515,7 @@ const motion = (() => {
   const ctx = canvas.getContext('2d')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const scene = document.querySelector('#panorama')
-  let fires = [], layout = ''
+  let fires = [], layout = '', lakeId='dusk'
   const assets = new Map([...document.querySelectorAll('img[id^="sprite-"]')]
     .map(image => [image.id.slice(7), image]))
   const round = Math.round
@@ -1237,13 +1541,13 @@ const motion = (() => {
     const clock=document.querySelector('time').getBoundingClientRect()
     const safeY=Math.ceil((clock.bottom+clock.height*.15)/scale)+2
     const safeX=Math.ceil(clock.width/(2*scale))+2
-    const key=[mode,width,height,floor,safeY,safeX].join(':')
+    const key=[mode,lakeId,width,height,floor,safeY,safeX].join(':')
     if(key!==layout){
       layout=key
       scene.width=canvas.width=width
       scene.height=canvas.height=height
       ctx.imageSmoothingEnabled=false
-      fires=drawScenery(scene,mode,floor,safeY,safeX)
+      fires=drawScenery(scene,mode,floor,safeY,safeX,lakeId)
     }
     schedule()
   }
@@ -1351,6 +1655,60 @@ const motion = (() => {
     const n=Math.max(Math.abs(dx),Math.abs(dy))
     for (let i=0; i<=n; i++)block(x+dx*i/n,y+dy*i/n,weight,weight,color)
   }
+  // Surface life is cosmetic. It never consumes a reward roll or a timer event.
+  function shoreline(t){
+    const snow=lakeId==='ice',pink=lakeId==='sakura'
+    if(pink||snow||lakeId==='lights'){
+      for(let i=0;i<width/6;i++){
+        const x=(width+i*53.78+Math.sin(i+t*.9)*6)%width
+        const y=(i*29.45+t*(snow?6:pink?8:-3)%floor+floor)%floor
+        if(y<height*.33)continue
+        if(snow)block(x,y,1,1,'#ebfaff')
+        else if(pink){
+          block(x,y,2,1,'#ffb8d3')
+          block(x+Math.cos(i+t),y+1,1,1,'#fff4ed')
+        }else{
+          if(y>floor-38)continue
+          block(x,y,2,3,'#ff7738');block(x,y+1,2,1,'#ffef94')
+        }
+      }
+    }else{
+      particles(t)
+      if(lakeId==='falls')for(const d of [.224,.78]){
+        const span=Math.min(16,width*.052)
+        for(let j=0;j<12;j++){
+          const x=width*d+span*Math.sin(j*49)
+          const p=(t*1.25+j*.43)%1
+          block(x,floor-27-(1-p)*(floor-24)*(d<.3?.22:.32),1,2+j%3,'#e3ffff99')
+          block(x,floor-24-6*Math.sin(p*pi),1,1,'#efffff')
+        }
+      }
+    }
+    const frozen=still||reduced.matches
+    if(award||frozen)return
+    const cycle=8,phase=t%cycle
+    const x=round(width*(width<188?.81:.77)),y=floor+7
+    const pool=ledger.lakeOf(lakeId).fish
+    if(phase<.48||phase>2.8)return
+    const p=(phase-.8)/1.45
+    if(p>=0&&p<=1){
+      ctx.save()
+      ctx.beginPath();ctx.rect(0,0,width,y);ctx.clip()
+      sprite(pool[Math.floor(t/cycle)%pool.length][1],x-14+(p-.5)*22,y+1-4*p*(1-p)*27)
+      ctx.restore()
+    }
+    for(const [at,X] of [[.73,x-11],[2.04,x+11]]){
+      const a=(phase-at)/.72
+      if(a<0||a>1)continue
+      ctx.globalAlpha=1-a
+      for(let d of [-1,1]){
+        block(X+d*a*10-4,y,8,1,'#dbfffc')
+        block(X+d*a*8,y-8*Math.sin(a*pi),2,2,'#dbfffc')
+        block(X+d*a*12,y-5*Math.sin(a*pi),1,1,'#fff')
+      }
+      ctx.globalAlpha=1
+    }
+  }
   function fish(t,x,elapsed) {
     const catchFish=award?.kind==='catch'
     canvas.dataset.clip=catchFish?'catch':'fishing'
@@ -1382,7 +1740,8 @@ const motion = (() => {
     const elapsed=award ? Math.max(0, now-award.at)/1000 : 0
     ctx.clearRect(0,0,width,height)
     flames(t)
-    particles(t)
+    if(mode===2)shoreline(t)
+    else particles(t)
     const distance=Math.min(width*.138,height*.178)
     const x=mode===0?width/2-distance:mode===1?width*.48:width/2-Math.min(width*.15,24)
     const catX=x-(mode===1?22:25)
@@ -1408,11 +1767,12 @@ const motion = (() => {
   function sync(s) {
     visible=s.sprites
     still=s.still
-    if (mode!==s.mode || running!==!!s.start || !visible || still) {
+    if (mode!==s.mode || lakeId!==s.lake || running!==!!s.start || !visible || still) {
       lastSwing=null
       award=null
       started=performance.now()
     }
+    lakeId=s.lake
     mode=s.mode
     running=!!s.start
     resize()
@@ -1437,7 +1797,7 @@ const motion = (() => {
 </script>
 <script>
 // 机制层：只做纯计算。不读时钟、不掷随机、不碰存储与 DOM，时间一律由调用方传入 now。
-// 奖励结果只取决于（种子, 线的累计序号），所以同一份记录无论离线补算、在线累计还是分段暂停，结果都一样。
+// 奖励结果只取决于（种子, 线的累计序号, 上钩时的湖泊），所以同一份记录无论离线补算、在线累计还是分段暂停，结果都一样。
 const ledger=(()=>{
  const SCHEMA=3,MIN_T=946684800000,FUTURE_SLACK=60000,MAX_EVENTS=60
  const WORK=0,REST=1,FREE=2,MODES=[0,1,2]
@@ -1446,7 +1806,8 @@ const ledger=(()=>{
  const ELITE_LV=3,ELITE_STEP=.02,ELITE_MAX=.1
  const NEED=n=>30*n*(n-1)
  const LINES=[['专注',0,'gold'],['休养',1,'lilac'],['探索',2,'aqua']]
- const KINDS=[
+ const LAKES=[
+  {id:"dusk",name:"暮光湖畔",fish:[
   ['星辉鱼','fish-01',.16,'#8fe6ff'],
   ['虹尾鱼','fish-02',.16,'#ff9ad2'],
   ['金鳞鱼','fish-03',.16,'#ffd257'],
@@ -1454,7 +1815,30 @@ const ledger=(()=>{
   ['青叶豚','fish-05',.12,'#8fd9a0'],
   ['焰尾锦鲤','fish-06',.12,'#ff8a4c'],
   ['星图鳐','fish-07',.09,'#8fa6ff'],
-  ['云冠龙鲤','fish-08',.03,'#ffe6a0']]
+  ['云冠龙鲤','fish-08',.03,'#ffe6a0']]},
+  {id:'sakura',name:'樱雨浅湾',fish:[
+   ['樱花鲫','fish-09',.42,'#ff91bf'],
+   ['胭脂金鱼','fish-10',.32,'#ff5956'],
+   ['蝶翼鲤','fish-11',.20,'#b798ff'],
+   ['春雪龙睛','fish-12',.06,'#ffedd8']]},
+  {id:'falls',name:'碧瀑幽潭',fish:[
+   ['竹叶鳟','fish-13',.42,'#9fe464'],
+   ['青石鲶','fish-14',.32,'#48c4bb'],
+   ['翡翠河豚','fish-15',.20,'#f3e651'],
+   ['飞瀑剑鱼','fish-16',.06,'#61efff']]},
+  {id:'ice',name:'极光冰湖',fish:[
+   ['冰晶银鱼','fish-17',.42,'#abedff'],
+   ['雪斑鳕','fish-18',.32,'#98abff'],
+   ['极光鳐','fish-19',.20,'#82ffcd'],
+   ['霜角鲸','fish-20',.06,'#b9a1ff']]},
+  {id:'lights',name:'千灯水乡',fish:[
+   ['朱砂鲤','fish-21',.42,'#ff6547'],
+   ['墨尾斗鱼','fish-22',.32,'#ab8bfc'],
+   ['莲灯鱼','fish-23',.20,'#ffbc50'],
+   ['鎏金龙鱼','fish-24',.06,'#ffe480']]}
+ ]
+ const lakeOf=id=>LAKES.find(l=>l.id===id)||LAKES[0]
+ const KINDS=LAKES.flatMap(l=>l.fish)
  const TITLES=[[1,'初登岛'],[2,'见习岛民'],[3,'巡林者'],[4,'泉语者'],[6,'观星者'],[8,'守岛人'],[10,'潮汐编织者'],[13,'岛主']]
  const ACHS=[
   {id:'first',name:'第一班岗',desc:'专注累计 25 分钟',check:t=>t.min[0]>=25},
@@ -1477,7 +1861,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -1501,7 +1885,7 @@ const ledger=(()=>{
   h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15
   return h>>>0}
  const seeded=seed=>(domain,seq)=>hash32(seed+'|'+domain+'|'+seq)/4294967296
- const pickKind=r=>{let acc=0;for(const k of KINDS){acc+=k[2];if(r<acc)return k}return KINDS[KINDS.length-1]}
+ const pickKind=(r,pool)=>{let acc=0;for(const k of pool){acc+=k[2];if(r<acc)return k}return pool.at(-1)}
  const sizeOf=r=>Math.round((12+36*r)*10)/10
  const freshId=()=>{const b=new Uint8Array(8)
   if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(b)
@@ -1525,6 +1909,7 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  s.lake=lakeOf(s.lake).id
   if(!isObj(s.growth))s.growth=blankGrowth()
   const g=s.growth,b=blankGrowth()
   for(const k of Object.keys(b))if(g[k]===undefined)g[k]=b[k]
@@ -1831,9 +2216,10 @@ const ledger=(()=>{
     payload:{elite:roll('kill',seq)<chance,level:lv,chance}})
   }
   for(const {seq,at} of due.catchSeq){
-   const k=pickKind(roll('catch',seq))
+   const lake=lakeOf(state.lake)
+   const k=pickKind(roll('catch',seq),lake.fish)
    events.push({id:base+':catch:'+seq,kind:'catch',seq,occurredAt:at,mode:FREE,source:'timer',
-    payload:{name:k[0],art:k[1],color:k[3],size:sizeOf(roll('size',seq))}})
+    payload:{lake:lake.id,name:k[0],art:k[1],color:k[3],size:sizeOf(roll('size',seq))}})
   }
   for(const {seq,at,day} of due.markSeq)
    events.push({id:base+':mark:'+seq,kind:'mark',seq,occurredAt:at,mode:REST,source:'timer',payload:{day}})
@@ -2024,7 +2410,7 @@ const ledger=(()=>{
   const known=new Set(KINDS.map(k=>k[0])),fish={}
   const sizeOK=n=>n===0||(Number.isFinite(n)&&n>=12&&n<=48)
   for(const [k,v] of Object.entries(gg.fish||{})){
-   // 未知鱼种原样保留：图鉴分母固定为当前 8 种，分子只数已知种类，但收藏不能因为降版而丢。
+   // 未知鱼种原样保留：图鉴分母按当前全部鱼种计算，分子只数已知种类，但收藏不能因为降版而丢。
    if(!known.has(k))warnings.push({code:'unknown-fish',message:'图鉴中有未知鱼种：'+k,detail:{name:k}})
    if(typeof v==='number'){
     if(!Number.isInteger(v)||v<0||v>1e9)return bad('图鉴数据无效')
@@ -2049,7 +2435,7 @@ const ledger=(()=>{
     warnings.push({code:'unknown-fish',message:'结算记录中有未知鱼种：'+ev.payload.name,detail:{name:ev.payload.name}})
    events.push(ev)
   }
-  const state={...blankState(),...s,v3:true,sprites:s.sprites!==false,still:!!s.still,
+  const state={...blankState(),...s,v3:true,lake:lakeOf(s.lake).id,sprites:s.sprites!==false,still:!!s.still,
    schemaVersion:SCHEMA,log,
    growth:{...blankGrowth(),...gg,ach:normAch(gg.ach),fish,events:events.slice(-MAX_EVENTS),
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
@@ -2072,7 +2458,7 @@ const ledger=(()=>{
    missing:{saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,KINDS,TITLES,ACHS,
+ return{SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
@@ -2301,7 +2687,7 @@ function storedRevision(){
 function setConflict(value=true){
  conflict=value
  $('#toggle').disabled=value
- for(const tab of [...tabs,...slots])tab.disabled=value
+ for(const tab of [...tabs,...slots,$('#changeLake')])tab.disabled=value
  paintWarning()
 }
 // 每次写入都先核对修订号：别的标签页写过就退回只读，不覆盖别人的记录。
@@ -2377,6 +2763,28 @@ function transition(next,running){
  state=candidate
  sync();paintWarning();settleLocked()
 }
+// A catch already due must use the old pool, even between two five-second polls.
+// Keep start, elapsed, log and reminder segment intact when travelling.
+function travel(id){
+ return withLock(()=>{
+  if(reconcile()||conflict||state.mode!==ledger.FREE)return
+  const lake=ledger.lakeOf(id).id
+  if(lake===state.lake){modal.close();return}
+  const now=Date.now()
+  if(now<(state.start||state.log.at(-1)?.[2]||0))return warn('请先核对设备时间。')
+  if(ledger.computeDue(state,now).catches){
+   settle(now)
+   if(ledger.computeDue(state,now).catches)return
+  }
+  const next={...state,lake}
+  if(!blocked&&!save(next))return
+  state=next
+  const notices=modal.querySelector('#toasts')
+  if(notices)document.body.append(notices)
+  modal.close()
+  sync()
+ })
+}
 function tick(){
  const now=Date.now(),total=state.elapsed+(state.start?Math.max(0,now-state.start):0)
  const label=fmt(total),clock=$('time')
@@ -2403,7 +2811,11 @@ function tick(){
  })
 }
 function sync(){
- const sceneChanged=document.body.dataset.mode!==String(state.mode)
+ const sceneChanged=document.body.dataset.mode!==String(state.mode)||document.body.dataset.lake!==state.lake
+ document.body.dataset.lake=state.lake
+ const lake=ledger.lakeOf(state.lake)
+ modes[2][1]=lake.name
+ $('#fishGuide img').src=$('#sprite-'+lake.fish[0][1]).src
  document.body.dataset.mode=state.mode
  if(sceneChanged&&!state.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const scene=$('#panorama')
@@ -2428,10 +2840,13 @@ function paintBadges(now=Date.now()){
  $('#growth').title='成长手册 · '+L.title
  if(modal.open&&activePanel==='growth'&&section===0)renderPanel(true)
 }
-function settle(){
- const r=growth.settle(Date.now())
+function settle(now=Date.now()){
+ const r=growth.settle(now)
  if(r.kills)motion.play('kill',growth.takeElite())
- if(r.catches)motion.play('catch',r.species.at(-1)?.art)
+ if(r.catches){
+  motion.play('catch',r.species.at(-1)?.art)
+  if(modal.open&&(activePanel==='lakes'||(activePanel==='growth'&&section===2)))renderPanel(true)
+ }
  return r
 }
 // 结算走浏览器锁，锁内先重新读一遍最新存档，避免两个标签页同时发同一笔奖励。
@@ -2578,13 +2993,36 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const icon=i=>'<img class="mini" src="'+$('#icon'+i).src+'" alt="">'
 const local=t=>new Date(t).toTimeString().slice(0,5)
 const shortDate=t=>{const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日'}
-function openPanel(name){
+let guideLake
+function openPanel(name,initial=0){
  if(modal.open)return
- activePanel=name;section=0;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
+ $('#panelTitle').textContent={lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
+$('#changeLake').onclick=()=>openPanel('lakes')
+$('#fishGuide').onclick=()=>openPanel('growth',2)
+const previews=new Map()
+function lakePreview(lake){
+ if(!previews.has(lake.id)){
+  const scene=document.createElement('canvas')
+  scene.width=184;scene.height=162
+  drawScenery(scene,2,102,44,50,lake.id)
+  const thumb=document.createElement('canvas')
+  thumb.width=184;thumb.height=90
+  thumb.getContext('2d').drawImage(scene,0,-26)
+  previews.set(lake.id,thumb.toDataURL())
+ }
+ return previews.get(lake.id)
+}
+function lakeView(){
+ const left=ledger.summary(state,Date.now()).nextRewardMs.catch
+ return '<div class="lakeList">'+ledger.LAKES.map(l=>{
+  const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
+  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+lakePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'›')+'</strong></button>'
+ }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
+}
 modal.onclick=e=>{
  const r=modal.getBoundingClientRect()
  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
@@ -2758,10 +3196,13 @@ function growthView(){
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
   return '<div class="'+(a.earned?'earned':'')+'"><b>'+a.name+'</b><small>'+a.desc+'</small>'+(a.earned&&a.occurredAt?'<small>达成于 '+shortDate(a.occurredAt)+' '+local(a.occurredAt)+'</small>':'')+'</div>'
  }).join('')+'</div>'
- return html+'<div class="rowtitle">已发现 '+C.discovered+' / '+C.kinds.length+' 种<span>共 '+C.catches+' 尾</span></div><div class="dex">'+C.kinds.map(f=>{
+ const lake=ledger.lakeOf(guideLake),fish=C.kinds.filter(f=>lake.fish.some(k=>k[0]===f.name))
+ const tabs=ledger.LAKES.map(l=>'<button data-guide="'+l.id+'" aria-pressed="'+(l.id===lake.id)+'">'+l.name+'</button>').join('')
+ const gotHere=fish.filter(f=>f.n).length
+ return html+'<div class="waters">'+tabs+'</div><div class="rowtitle">'+lake.name+' '+gotHere+' / '+fish.length+'<span>全岛 '+C.discovered+' / '+C.kinds.length+' 种</span></div><div class="dex">'+fish.map(f=>{
   const got=f.n>0
-  return '<div class="'+(got?'earned':'')+'"><img alt="" src="'+$('#sprite-'+f.art).src+'"><b>'+f.name+'</b><small>'+(got?f.n+' 尾 · 最长 '+(f.max||'—')+' cm':'未发现 · '+Math.round(f.weight*100)+'%')+'</small>'+(got&&f.first?'<small>初遇于 '+shortDate(f.first)+'</small>':'')+'</div>'
- }).join('')+'</div><p class="note">自由时间每累计 30 分钟收获一尾。图中百分比为每次上钩时的出现概率。</p>'
+  return '<div class="'+(got?'earned':'')+'"><img alt="" src="'+$('#sprite-'+f.art).src+'"><b>'+f.name+'</b><small>'+(got?f.n+' 尾 · 最长 '+(f.max||'—')+' cm':'未发现')+'</small><small>上钩概率 '+Math.round(f.weight*100)+'%'+'</small>'+(got&&f.first?'<small>初遇于 '+shortDate(f.first)+'</small>':'')+'</div>'
+ }).join('')+'</div><p class="note">全岛共收获 '+C.catches+' 尾。每累计 30 分钟自由时间收获一尾。翻阅图鉴不会切换湖畔。</p>'
 }
 // 提醒偏好只写提醒键，不碰计时存档。保存失败时控件回到已保存的值，并留下可见提示与重试入口。
 function applyRemind(next){
@@ -2797,9 +3238,9 @@ function settingsView(){
   '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
 }
 function renderPanel(keep=false){
- const html={history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
@@ -2809,6 +3250,8 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(b.dataset.lake){travel(b.dataset.lake);return}
+ if(b.dataset.guide){guideLake=b.dataset.guide;renderPanel(true);return}
  if(b.dataset.section!=null){section=Number(b.dataset.section);offset=0;dropArm=null;renderPanel();return}
  if(b.dataset.step!=null){offset=Math.min(0,offset+Number(b.dataset.step));dropArm=null;renderPanel(true);return}
  if(b.dataset.day!=null){offset=Math.min(0,Number(b.dataset.day));section=0;dropArm=null;renderPanel();return}

@@ -1,5 +1,5 @@
 // 机制层：只做纯计算。不读时钟、不掷随机、不碰存储与 DOM，时间一律由调用方传入 now。
-// 奖励结果只取决于（种子, 线的累计序号），所以同一份记录无论离线补算、在线累计还是分段暂停，结果都一样。
+// 奖励结果只取决于（种子, 线的累计序号, 上钩时的湖泊），所以同一份记录无论离线补算、在线累计还是分段暂停，结果都一样。
 const ledger=(()=>{
  const SCHEMA=3,MIN_T=946684800000,FUTURE_SLACK=60000,MAX_EVENTS=60
  const WORK=0,REST=1,FREE=2,MODES=[0,1,2]
@@ -8,7 +8,8 @@ const ledger=(()=>{
  const ELITE_LV=3,ELITE_STEP=.02,ELITE_MAX=.1
  const NEED=n=>30*n*(n-1)
  const LINES=[['专注',0,'gold'],['休养',1,'lilac'],['探索',2,'aqua']]
- const KINDS=[
+ const LAKES=[
+  {id:"dusk",name:"暮光湖畔",fish:[
   ['星辉鱼','fish-01',.16,'#8fe6ff'],
   ['虹尾鱼','fish-02',.16,'#ff9ad2'],
   ['金鳞鱼','fish-03',.16,'#ffd257'],
@@ -16,7 +17,30 @@ const ledger=(()=>{
   ['青叶豚','fish-05',.12,'#8fd9a0'],
   ['焰尾锦鲤','fish-06',.12,'#ff8a4c'],
   ['星图鳐','fish-07',.09,'#8fa6ff'],
-  ['云冠龙鲤','fish-08',.03,'#ffe6a0']]
+  ['云冠龙鲤','fish-08',.03,'#ffe6a0']]},
+  {id:'sakura',name:'樱雨浅湾',fish:[
+   ['樱花鲫','fish-09',.42,'#ff91bf'],
+   ['胭脂金鱼','fish-10',.32,'#ff5956'],
+   ['蝶翼鲤','fish-11',.20,'#b798ff'],
+   ['春雪龙睛','fish-12',.06,'#ffedd8']]},
+  {id:'falls',name:'碧瀑幽潭',fish:[
+   ['竹叶鳟','fish-13',.42,'#9fe464'],
+   ['青石鲶','fish-14',.32,'#48c4bb'],
+   ['翡翠河豚','fish-15',.20,'#f3e651'],
+   ['飞瀑剑鱼','fish-16',.06,'#61efff']]},
+  {id:'ice',name:'极光冰湖',fish:[
+   ['冰晶银鱼','fish-17',.42,'#abedff'],
+   ['雪斑鳕','fish-18',.32,'#98abff'],
+   ['极光鳐','fish-19',.20,'#82ffcd'],
+   ['霜角鲸','fish-20',.06,'#b9a1ff']]},
+  {id:'lights',name:'千灯水乡',fish:[
+   ['朱砂鲤','fish-21',.42,'#ff6547'],
+   ['墨尾斗鱼','fish-22',.32,'#ab8bfc'],
+   ['莲灯鱼','fish-23',.20,'#ffbc50'],
+   ['鎏金龙鱼','fish-24',.06,'#ffe480']]}
+ ]
+ const lakeOf=id=>LAKES.find(l=>l.id===id)||LAKES[0]
+ const KINDS=LAKES.flatMap(l=>l.fish)
  const TITLES=[[1,'初登岛'],[2,'见习岛民'],[3,'巡林者'],[4,'泉语者'],[6,'观星者'],[8,'守岛人'],[10,'潮汐编织者'],[13,'岛主']]
  const ACHS=[
   {id:'first',name:'第一班岗',desc:'专注累计 25 分钟',check:t=>t.min[0]>=25},
@@ -39,7 +63,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -63,7 +87,7 @@ const ledger=(()=>{
   h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15
   return h>>>0}
  const seeded=seed=>(domain,seq)=>hash32(seed+'|'+domain+'|'+seq)/4294967296
- const pickKind=r=>{let acc=0;for(const k of KINDS){acc+=k[2];if(r<acc)return k}return KINDS[KINDS.length-1]}
+ const pickKind=(r,pool)=>{let acc=0;for(const k of pool){acc+=k[2];if(r<acc)return k}return pool.at(-1)}
  const sizeOf=r=>Math.round((12+36*r)*10)/10
  const freshId=()=>{const b=new Uint8Array(8)
   if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(b)
@@ -87,6 +111,7 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  s.lake=lakeOf(s.lake).id
   if(!isObj(s.growth))s.growth=blankGrowth()
   const g=s.growth,b=blankGrowth()
   for(const k of Object.keys(b))if(g[k]===undefined)g[k]=b[k]
@@ -393,9 +418,10 @@ const ledger=(()=>{
     payload:{elite:roll('kill',seq)<chance,level:lv,chance}})
   }
   for(const {seq,at} of due.catchSeq){
-   const k=pickKind(roll('catch',seq))
+   const lake=lakeOf(state.lake)
+   const k=pickKind(roll('catch',seq),lake.fish)
    events.push({id:base+':catch:'+seq,kind:'catch',seq,occurredAt:at,mode:FREE,source:'timer',
-    payload:{name:k[0],art:k[1],color:k[3],size:sizeOf(roll('size',seq))}})
+    payload:{lake:lake.id,name:k[0],art:k[1],color:k[3],size:sizeOf(roll('size',seq))}})
   }
   for(const {seq,at,day} of due.markSeq)
    events.push({id:base+':mark:'+seq,kind:'mark',seq,occurredAt:at,mode:REST,source:'timer',payload:{day}})
@@ -586,7 +612,7 @@ const ledger=(()=>{
   const known=new Set(KINDS.map(k=>k[0])),fish={}
   const sizeOK=n=>n===0||(Number.isFinite(n)&&n>=12&&n<=48)
   for(const [k,v] of Object.entries(gg.fish||{})){
-   // 未知鱼种原样保留：图鉴分母固定为当前 8 种，分子只数已知种类，但收藏不能因为降版而丢。
+   // 未知鱼种原样保留：图鉴分母按当前全部鱼种计算，分子只数已知种类，但收藏不能因为降版而丢。
    if(!known.has(k))warnings.push({code:'unknown-fish',message:'图鉴中有未知鱼种：'+k,detail:{name:k}})
    if(typeof v==='number'){
     if(!Number.isInteger(v)||v<0||v>1e9)return bad('图鉴数据无效')
@@ -611,7 +637,7 @@ const ledger=(()=>{
     warnings.push({code:'unknown-fish',message:'结算记录中有未知鱼种：'+ev.payload.name,detail:{name:ev.payload.name}})
    events.push(ev)
   }
-  const state={...blankState(),...s,v3:true,sprites:s.sprites!==false,still:!!s.still,
+  const state={...blankState(),...s,v3:true,lake:lakeOf(s.lake).id,sprites:s.sprites!==false,still:!!s.still,
    schemaVersion:SCHEMA,log,
    growth:{...blankGrowth(),...gg,ach:normAch(gg.ach),fish,events:events.slice(-MAX_EVENTS),
     batch:Number.isInteger(gg.batch)&&gg.batch>0?gg.batch:0,
@@ -634,7 +660,7 @@ const ledger=(()=>{
    missing:{saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,KINDS,TITLES,ACHS,
+ return{SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,
