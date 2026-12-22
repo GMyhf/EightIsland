@@ -1,6 +1,6 @@
 @font-face {
   font-family: Island;
-  src: url("art/ark-pixel-12px-proportional-zh_hans.ttf.woff2") format("woff2");
+  src: url("art/fusion-pixel-12px-proportional-zh_hans.ttf.woff2") format("woff2");
   font-display: swap;
 }
 :root {
@@ -21,7 +21,9 @@
 body[data-mode="1"]{--accent:var(--lilac);--light:#ffe4ff;--rim:#8454bd;--key:#341e58}
 body[data-mode="2"]{--accent:var(--aqua);--light:#d5ffe8;--rim:#209797;--key:#163449}
 *{box-sizing:border-box}
-body{margin:0;color:var(--paper);background:#10182b;font:16px/1.5 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;color:var(--paper);background:#10182b;font:12px/1.5 var(--head);font-variant-numeric:tabular-nums}
+b,strong{font-weight:400}
+input,select,textarea{font:inherit}
 main{width:100%;height:100vh;height:100dvh;position:relative;overflow:hidden;isolation:isolate}
 button{color:inherit;background:transparent;border:none;cursor:pointer;font:inherit;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -97,7 +99,7 @@ nav [aria-pressed=true] b{color:var(--accent)}
 nav .bar{grid-column:2/-1;border:2px solid #10142a;background:#465374}
 nav .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),#12182c 0 12.5%)}
 #warning,#toasts{position:fixed;z-index:8;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:84vw}
-#warning,.tt{border:3px solid #ffcf72;padding:7px 12px;background:#1a2039;color:#ffdf91;box-shadow:0 3px 0 3px #090d22;font-size:15px}
+#warning,.tt{border:3px solid #ffcf72;padding:7px 12px;background:#1a2039;color:#ffdf91;box-shadow:0 3px 0 3px #090d22;font-size:12px}
 .tt{margin-bottom:10px;transition:opacity .5s}
 .tt.out{opacity:0}
 .tt small{display:block;color:#fbf6dc}
@@ -165,41 +167,41 @@ dialog::backdrop{background:#080b20bc}
 .panelHead,.rowtitle,.datebar,.record,.legend,.week button,.track,.rank,.loot,.storage,.segments,.totals{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panelHead{padding:15px 19px 13px 23px;border-bottom:1px solid var(--line);background:#ffffff08}
 h2{margin:0;font-size:21px;letter-spacing:.08em}
-h2:before{content:'✦';color:var(--accent);margin-right:9px}
-.close{font:700 24px/1 system-ui;padding:0 0 3px;height:38px;min-width:38px;border-width:2px;}
+h2:before{content:'★';color:var(--accent);margin-right:9px}
+.close{font:400 24px/1 var(--head);padding:0 0 3px;height:38px;min-width:38px;border-width:2px;}
 #body{min-height:0;padding:18px 22px 22px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#66779a transparent}
-#body small,.note,.record span,.rowtitle span{font-size:13px;color:#c1cde3;font-weight:500;line-height:1.65}
+#body small,.note,.record span,.rowtitle span{font-size:12px;color:#c1cde3;font-weight:400;line-height:1.65}
 .segments{padding:4px;background:#151f36;gap:3px}
-.segments button,.storage button,.datebar button{padding:9px 4px;line-height:1.35;font-size:15px;flex:1}
+.segments button,.storage button,.datebar button{padding:9px 4px;line-height:1.35;font-size:12px;flex:1}
 .segments [aria-pressed=true],.storage button:first-child,#accept{background:var(--accent);color:var(--ink);box-shadow:inset 0 -3px #11193131}
-.rowtitle{margin:20px 0 10px;font-weight:800;color:var(--accent);font-size:16px}
+.rowtitle{margin:20px 0 10px;font-weight:400;color:var(--accent);font-size:24px}
 .datebar{margin:15px 0}
-.datebar button{max-width:38px;line-height:20px;font-size:25px;background:#384866}
+.datebar button{max-width:38px;line-height:20px;font-size:24px;background:#384866}
 .totals div,.loot div,.loot button,.dex div,.achievements div,.rank{flex:1;min-width:0;padding:14px 8px;border:1px solid var(--line);background:#293854;text-align:center}
 .loot button{font-weight:500}
-.totals div{font-size:14px}
-.totals b,.loot b{display:block;font-size:19px;letter-spacing:.025em;margin-top:5px}
+.totals div{font-size:12px}
+.totals b,.loot b{display:block;font-size:24px;letter-spacing:.025em;margin-top:5px}
 .mini{width:20px;vertical-align:middle;margin-right:5px}
 .timeline{position:relative;margin:16px 0 5px}
 .ribbon{background:#141d32;height:14px;overflow:hidden;display:flex}
 .ribbon i{height:100%;min-width:1px}
-.legend{color:#b2c1dd;font:12px monospace}
-.record,.week button{width:100%;padding:13px 1px;border-top:1px solid var(--line);font-size:14px}
+.legend{color:#b2c1dd;font:12px var(--head)}
+.record,.week button{width:100%;padding:13px 1px;border-top:1px solid var(--line);font-size:12px}
 .record.manual{flex-wrap:wrap}
-.record em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink);background:var(--accent);padding:1px 6px;margin-left:6px}
-.record button{padding:5px 10px;font-size:13px;background:#414f6c}
+.record em{font-style:normal;font-size:12px;font-weight:400;color:var(--ink);background:var(--accent);padding:1px 6px;margin-left:6px}
+.record button{padding:5px 10px;font-size:12px;background:#414f6c}
 .ribbon i.manual{opacity:.55}
 .slimeDex,.milestones{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:10px auto}
 .slimeDex div,.milestones div{min-width:0;padding:12px 8px;border:1px solid var(--line);background:#293854;text-align:center}
 .slimeDex img{display:block;width:74%;max-width:118px;margin:0 auto 6px;image-rendering:pixelated}
-.slimeDex b{display:block;font-size:15px}
-.milestones div{font-size:14px;padding:10px 8px}
+.slimeDex b{display:block;font-size:12px}
+.milestones div{font-size:12px;padding:10px 8px}
 .milestones b{color:#dae2f5}
 .milestones .earned{border-color:#d2ad56}
 .milestones .earned b{color:#ffdb80}
 #body .bfForm{margin:10px 0 0;padding:4px 14px 14px;border:1px solid var(--line);background:#1b2640}
-#body .bfForm label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;cursor:default}
-#body .bfForm input[type=date],#body .bfForm input[type=time]{justify-self:end;min-width:0;max-width:100%;padding:7px 9px;border:2px solid #77829e;background:#121b31;color:#fff7de;font-size:14px}
+#body .bfForm label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-weight:400;font-size:12px;cursor:default}
+#body .bfForm input[type=date],#body .bfForm input[type=time]{justify-self:end;min-width:0;max-width:100%;padding:7px 9px;border:2px solid #77829e;background:#121b31;color:#fff7de;font-size:12px}
 #body .bfForm input[type=checkbox]{appearance:auto;grid-area:auto;justify-self:end;width:20px;height:20px;margin:0;background:none;border:0}
 #body .bfForm input[type=checkbox]:before{content:none}
 .bfForm .segments{margin:12px 0 0}
@@ -208,13 +210,13 @@ h2:before{content:'✦';color:var(--accent);margin-right:9px}
 .bfErr{color:#ffb4a2}
 #bfOpen{background:#414f6c}
 #bfCancel{background:#43506a;color:white}
-.record code,.week button b{font:bold 14px monospace}
+.record code,.week button b{font:400 12px var(--head)}
 .week .ribbon{flex:1}
 .week small{width:72px;text-align:left}
 .week.wk small{width:auto;min-width:72px;white-space:nowrap}
 .week button.blank b{color:#8b98b3}
 .rank{flex-wrap:wrap;text-align:left;padding:16px;margin:16px 0}
-.rank strong{font-size:21px;color:#ffdd82}
+.rank strong{font-size:24px;color:#ffdd82}
 .track{flex-wrap:wrap;margin:16px 0}
 .rank .bar,.track .bar{width:100%}
 .dex,.achievements{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:10px auto}
@@ -226,23 +228,23 @@ h2:before{content:'✦';color:var(--accent);margin-right:9px}
 .dex img{display:block;width:94%;max-width:146px;margin:4px auto 10px}
 .dex div:not(.earned) img{filter:brightness(.12) opacity(.65)}
 .note,.empty{margin:14px 0 0}
-.empty{color:#c6cfdf;text-align:center;font-size:15px;padding:20px}
-#body label{display:grid;grid-template-columns:1fr auto;font-weight:700;padding:10px 0 16px;gap:5px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.empty{color:#c6cfdf;text-align:center;font-size:12px;padding:20px}
+#body label{display:grid;grid-template-columns:1fr auto;font-weight:400;padding:10px 0 16px;gap:5px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 #body input[type=checkbox]{appearance:none;align-self:center;grid-area:1/2/3/3;background:#121b31;width:48px;height:28px;border:2px solid #77829e;cursor:pointer}
 #body input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
 #body input[type=checkbox]:before{content:'';display:block;margin:3px;width:18px;height:18px;background:white}
 #body input[type=checkbox]:checked:before{transform:translateX(20px);background:#26304b}
-#body input[type=number]{align-self:center;grid-area:1/2/3/3;justify-self:end;width:78px;padding:7px 9px;border:2px solid #77829e;background:#121b31;color:#fff7de;font-weight:700;text-align:right}
-#remindMsg:not(:empty){margin-top:12px;color:var(--accent);font-size:14px}
+#body input[type=number]{align-self:center;grid-area:1/2/3/3;justify-self:end;width:78px;padding:7px 9px;border:2px solid #77829e;background:#121b31;color:#fff7de;font-weight:400;text-align:right}
+#remindMsg:not(:empty){margin-top:12px;color:var(--accent);font-size:12px}
 #remindMsg button{margin-left:10px;padding:5px 12px;background:#414f6c;color:white}
 .storage button{background:#414f6c;padding:12px 6px}
-#feedback:not(:empty){margin-top:12px;color:var(--accent);font-size:14px}
+#feedback:not(:empty){margin-top:12px;color:var(--accent);font-size:12px}
 #feedback .storage{margin-top:10px}#feedback #cancel{background:#43506a;color:white}
 
 .panelHead{background:#2e3a58;border-bottom:3px solid #0f142a;padding:11px 15px}
 h2,.rowtitle,.rank strong,.segments button{font-family:var(--head);font-weight:400}
 h2{font-size:24px}
-.rowtitle,.segments button{font-size:18px}
+.rowtitle{font-size:24px}.segments button{font-size:12px}
 dialog button:not(.week button){border:2px solid #12162e;background:#394969;box-shadow:inset 0 2px #ffffff36,inset 0 -3px #10152b66}
 dialog .segments button[aria-pressed=true],dialog button#accept{background:var(--accent);color:var(--ink)}
 dialog .close{background:#af4156!important}
@@ -250,7 +252,7 @@ dialog .storage button{color:var(--paper)}
 dialog #bfOpen,dialog #cancel{color:var(--paper)}
 dialog .loot{align-items:stretch}
 dialog .loot small{white-space:normal;text-wrap:pretty;word-break:keep-all}
-dialog .loot>*{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px}
+dialog .loot>*{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px}
 dialog #slimeToggle{border-color:#9cacc7}
 dialog .segments button:focus-visible,dialog button:focus-visible{outline-offset:-3px}
 dialog .rank{background:#253355;border:2px solid #a48b6a}
@@ -267,13 +269,13 @@ dialog .segments{margin:0 0 12px}
 #body .record{overflow-wrap:anywhere}
 dialog .week button:hover{background:#303e60}
 @media(max-width:440px){
-  .segments button {font-size:15px}
+  .segments button {font-size:12px}
   .panelHead{padding:7px 11px}
-  .totals b,.loot b{font-size:16px}
-  .datebar strong{font-size:14px}
+  .totals b,.loot b{font-size:24px}
+  .datebar strong{font-size:12px}
   #body .track{gap:6px}
-  .storage button{font-size:14px}
-  .rowtitle{font-size:16px}
+  .storage button{font-size:12px}
+  .rowtitle{font-size:24px}
 }
 
 @media (min-aspect-ratio:4/5) and (max-aspect-ratio:1/1) and (min-width:741px){
@@ -282,7 +284,7 @@ dialog .week button:hover{background:#303e60}
 }
 @media (max-width:360px) and (orientation:portrait){
   nav small{font-size:15px}
-  .loot small{font-size:11px!important}
+  .loot small{font-size:12px!important}
 }
 @media (max-height:510px) and (orientation:portrait){
   nav button{height:67px;padding-block:4px 8px;row-gap:1px}
@@ -306,14 +308,14 @@ body > #toasts .tt{margin:0;max-width:22vw;text-wrap:pretty;line-height:1.35}
 }
 @media(max-width:949px),(max-height:689px){
   body > #toasts{top:33dvh;width:94vw;max-width:94vw;flex-wrap:wrap;gap:6px}
-  body > #toasts .tt{font-size:14px;max-width:45vw;padding:4px 8px;box-shadow:0 2px 0 2px #090d22;border-width:2px}
+  body > #toasts .tt{font-size:12px;max-width:45vw;padding:4px 8px;box-shadow:0 2px 0 2px #090d22;border-width:2px}
   body > #toasts .tt small{font-size:12px}
 }
 @media(orientation:landscape) and (max-height:689px){
   body > #toasts{top:27dvh}
 }
 @media(max-width:680px){
-  #warning{top:11dvh;font-size:13px;line-height:1.3}
+  #warning{top:11dvh;font-size:12px;line-height:1.3}
 }
 #actors,#panorama {width:var(--map-width,100%);height:var(--map-height,100%);image-rendering:pixelated}
 .tools button:before,nav button:before,#toggle:before {inset:var(--unit,3px)}
@@ -378,9 +380,9 @@ body[data-mode="2"][data-lake=lights]{--accent:#ffbd62;--light:#fff2a2;--rim:#cc
 .lakeList img{width:100%;max-height:10dvh;object-fit:cover}
 .lakeList strong{font:24px var(--head);margin-right:10px}
 .lakeList [aria-pressed=true]{border-color:var(--accent);background:#30455f;color:var(--accent)}
-.lakeList [aria-pressed=true] strong{font-size:15px}
+.lakeList [aria-pressed=true] strong{font-size:12px}
 .waters{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.waters button{padding:8px 1px;line-height:1.2;font-size:14px;background:#273654;border:1px solid #465779}
+.waters button{padding:8px 1px;line-height:1.2;font-size:12px;background:#273654;border:1px solid #465779}
 @media(max-width:465px){
   .waters button{padding:6px max(4px,calc(50% - 1.3em));line-height:1.32}
 }

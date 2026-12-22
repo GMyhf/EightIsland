@@ -33,7 +33,7 @@ function lakeView(){
  const left=ledger.summary(state,Date.now()).nextRewardMs.catch
  return '<div class="lakeList">'+ledger.LAKES.map(l=>{
   const got=l.fish.filter(([name])=>state.growth.fish[name]?.n>0).length
-  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+lakePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'›')+'</strong></button>'
+  return '<button data-lake="'+l.id+'" aria-pressed="'+(state.lake===l.id)+'"><img alt="" src="'+lakePreview(l)+'"><span>'+l.name+'<small>发现 '+got+' / '+l.fish.length+'</small></span><strong>'+(state.lake===l.id?'当前':'▶')+'</strong></button>'
  }).join('')+'</div><p class="note">再累计 '+Math.ceil(left/60000)+' 分钟自由时间即可上钩。换湖保留进度，鱼种由上钩时所在的湖决定。</p>'
 }
 modal.onclick=e=>{
@@ -110,7 +110,7 @@ function backfillView(day){
 // 新收集物只从 fish.first 与 ach.occurredAt 派生，不读最近 60 条结算记录。
 function weekCollectionView(c){
  const rows=c.species.map(s=>'<div class="record"><b>'+icon(2)+esc(s.name)+(s.known?'':'<em>未知</em>')+'</b><span>'+shortDate(s.at)+' '+local(s.at)+'</span><code>首次发现</code></div>')
-  .concat(c.achievements.map(a=>'<div class="record"><b>✦ '+esc(a.name)+'</b><span>'+shortDate(a.at)+' '+local(a.at)+'</span><code>成就</code></div>'))
+  .concat(c.achievements.map(a=>'<div class="record"><b>★ '+esc(a.name)+'</b><span>'+shortDate(a.at)+' '+local(a.at)+'</span><code>成就</code></div>'))
  let html='<div class="rowtitle">新收集物<span>'+rows.length+' 项</span></div>'+(rows.length?rows.join(''):'<p class="empty">这一周没有新的收集物。</p>')
  if(c.undated.length)html+='<p class="note">日期未记录：'+c.undated.map(x=>esc(x.name)).join('、')+'。旧档缺少首次日期，不计入任何一周。</p>'
  return html
@@ -131,7 +131,7 @@ function weekView(){
  }).join('')
  const scope=w.isCurrent?'截至今天 '+local(w.cutoff):'整周'
  return segmented(['按日','近七天','按周'])+
-  '<div class="datebar"><button aria-label="上一周" data-week="-1">‹</button><strong>'+shortDate(w.start)+' – '+shortDate(ledger.shiftDay(w.start,6))+'</strong><button aria-label="下一周" data-week="1"'+(weekOffset===0?' disabled':'')+'>›</button></div>'+
+  '<div class="datebar"><button aria-label="上一周" data-week="-1">◀</button><strong>'+shortDate(w.start)+' – '+shortDate(ledger.shiftDay(w.start,6))+'</strong><button aria-label="下一周" data-week="1"'+(weekOffset===0?' disabled':'')+'>▶</button></div>'+
   (weekOffset<0?'<div class="storage"><button id="weekNow">返回本周</button></div>':'')+
   '<div class="rowtitle">'+(w.isCurrent?'本周统计':'该周统计')+'<span>'+scope+'</span></div>'+totals(w.totalMs)+
   '<div class="week wk">'+days+'</div>'+
@@ -157,7 +157,7 @@ function historyView(){
   const tail=src==='manual'?'<code>'+fmt(b-a)+'</code><button data-drop="'+key+'">'+(dropArm===key?'确认撤销':'撤销')+'</button>':'<code>'+fmt(b-a)+'</code>'
   return '<div class="record'+(src==='manual'?' manual':'')+'"><b>'+icon(m)+modes[m][0]+(src==='manual'?'<em>手动</em>':'')+'</b><span>'+local(a)+' – '+(open?'现在':b===end?'24:00':local(b))+'</span>'+tail+'</div>'
  }).join('')
- return html+'<div class="datebar"><button aria-label="前一天" data-step="-1">‹</button><strong>'+stamp+' · '+shortDate(day)+'</strong><button aria-label="后一天" data-step="1" '+(offset===0?'disabled':'')+'>›</button></div>'+
+ return html+'<div class="datebar"><button aria-label="前一天" data-step="-1">◀</button><strong>'+stamp+' · '+shortDate(day)+'</strong><button aria-label="后一天" data-step="1" '+(offset===0?'disabled':'')+'>▶</button></div>'+
   totals(sums)+goalView(day,end,list)+'<div class="ribbon timeline">'+line+'</div><div class="legend"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div><div class="rowtitle">时段明细<span>共 '+fmt(sums.reduce((a,b)=>a+b))+'</span></div>'+(rows||'<p class="empty">这一天还没有计时记录。</p>')+
   backfillView(day)
 }
@@ -189,7 +189,7 @@ function slimeView(s){
   '<div><img alt="" src="'+$('#sprite-slime-0-0').src+'"><b>史莱姆</b><small>普通 '+plain+' 只</small></div>'+
   '<div><img alt="" src="'+$('#sprite-slime-1-0').src+'"><b>叶冠史莱姆</b><small>精英 '+C.elite+' 只</small></div></div>'+
   '<div class="record"><b>首次讨伐</b><span>'+(C.firstKillAt?shortDate(C.firstKillAt):'未记录')+'</span><code>共 '+C.kills+' 只</code></div>'+
-  '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'✦ ':'✧ ')+t+'</b></div>').join('')+'</div>'+
+  '<div class="milestones">'+ms.map(([id,t])=>'<div class="'+(got(id)?'earned':'')+'"><b>'+(got(id)?'★ ':'☆ ')+t+'</b></div>').join('')+'</div>'+
   '<p class="note">只做图鉴标记，不额外发放经验；普通施法不会写入图鉴。</p>'
 }
 // 界面只读摘要：成长手册的每个数字都来自 ledger.summary，不再直接翻存档里的成长字段。
