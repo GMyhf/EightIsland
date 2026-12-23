@@ -629,7 +629,7 @@ async function reopenPanel(pg){
  assert.equal(await pg.locator('.week button').count(),7)
  await click('[data-day="-1"]');await click('[data-step="1"]');await click('.close')
  await click('#growth');await click('[data-section="1"]')
- assert.equal(await pg.locator('.achievements div').count(),16)
+ assert.equal(await pg.locator('.achievements div').count(),20)
  await click('[data-section="2"]')
  assert.equal(await pg.locator('.dex div').count(),8)
  await click('[data-section="0"]')
@@ -643,7 +643,7 @@ async function reopenPanel(pg){
  await click('#slimeToggle')
  assert.equal(await pg.locator('.slimeDex div').count(),0)
  await click('.close')
- log('day and week navigation, 16 achievements, 8 original lake species, loot row and slime dex')
+ log('day and week navigation, 20 achievements, 8 original lake species, loot row and slime dex')
  const result=await read(()=>{
   const d=dateStart(-1),min=60000
   const s=blankState()

@@ -15,6 +15,61 @@ const rewardKey=s=>s.growth.events.map(e=>e.kind+':'+e.seq+':'+JSON.stringify(e.
 const tests=[]
 const test=(name,fn)=>tests.push([name,fn])
 
+test('武器抽取按真实工作时长累计，跨日、暂停、手动补记和其他模式不多算',()=>{
+ const a=at(2026,3,17,23,20),t=a+125*MIN,s=mk([[0,a,a+25*MIN],[1,a+25*MIN,a+45*MIN],[2,a+45*MIN,a+60*MIN]])
+ s.log.push([0,a+60*MIN,a+90*MIN,'manual'])
+ s.start=a+90*MIN
+ assert.deepEqual(s.armory.owned,['woodBow','woodSword','woodWand'])
+ assert.equal(ledger.drawWeapon(s,t-1),null)
+ const before=JSON.stringify(s),d=ledger.drawWeapon(s,t)
+ assert.equal(d.state.armory.owned.length,4)
+ assert.equal(d.state.armory.spentMs,HOUR)
+ assert.equal(d.state.armory.equipped,'woodBow')
+ assert.equal(JSON.stringify(s),before)
+ assert.deepEqual(d,ledger.drawWeapon(s,t))
+ assert.equal(ledger.drawWeapon(d.state,t),null)
+ assert.equal(d.state.growth.kills,0)
+ assert.equal(d.state.growth.ach.armFirst.occurredAt,t)
+ assert.equal(ledger.computeDue(d.state,t).kills,2)
+})
+test('宝箱最多一次，离线超过三小时后抽取不会结转多余时间',()=>{
+ const a=at(2026,3,17),t=a+205*MIN,s=mk([])
+ s.start=a
+ const next=ledger.drawWeapon(s,t).state
+ assert.equal(ledger.drawWeapon(next,t+HOUR-1),null)
+ assert(ledger.drawWeapon(next,t+HOUR))
+ const r=ledger.normalizeSave(JSON.stringify(next),t)
+ assert(r.ok);assert.deepEqual(next.armory,r.state.armory)
+ assert.equal(ledger.drawWeapon(r.state,t),null)
+ assert.equal(ledger.normalizeSave({...s,armory:{...next.armory,spentMs:206*MIN}},t).ok,false)
+ assert.equal(ledger.normalizeSave({...s,armory:{...s.armory,equipped:'void'}},t).ok,false)
+ assert.equal(ledger.normalizeSave({...s,armory:{...s.armory,owned:['woodBow','woodBow']}},t).ok,false)
+})
+test('十二件武器不重复入库，四个收藏成就只发一次，全部集齐后可继续随机抽取',()=>{
+ const a=at(2026,3,17),s=mk([]);s.start=a
+ let active=s
+ const awards=[]
+ for(let i=1;i<=11;i++){
+  const d=ledger.drawWeapon(active,a+i*HOUR)
+  assert.equal(d.fresh,i<=9)
+  assert(!d.item.basic)
+  assert.equal(active.armory.owned.includes(d.item.id),i>9)
+  for(const v of d.achieved)if(v.id.startsWith('arm'))awards.push(v.id)
+  active=d.state
+ }
+ assert.deepEqual(awards.sort(),['armAll','armFirst','armSet','armThree'])
+ assert.equal(active.growth.ach.armAll.occurredAt,a+9*HOUR)
+ assert.equal(active.armory.owned.length,12)
+ assert.equal(ledger.weekCollection(active,ledger.weekStartOf(a),a+11*HOUR).achievements.filter(x=>x.id.startsWith('arm')).length,4)
+})
+test('旧武器随旧档迁移，星杖与霜刃剑不会在集齐前重复抽到',()=>{
+ const a=at(2026,3,17),old=mk([[0,a,a+HOUR]]);delete old.armory
+ const s=ledger.normalizeSave(old,a+HOUR).state
+ assert.deepEqual(s.armory.owned.slice(-2),['wand','sword'])
+ assert.equal(s.armory.draws,0)
+ assert(!['wand','sword'].includes(ledger.drawWeapon(s,a+HOUR).item.id))
+})
+
 test('专注 24 分 59 秒为 0 次，再加 1 秒变 1 次，重放仍为 1 次',()=>{
  const a=at(2026,3,17,9,0),s=mk([])
  s.mode=0;s.start=a
@@ -177,7 +232,7 @@ test('旧档迁移：补齐版本字段，不重发任何奖励，可重复调�
  assert.deepEqual(r.state.growth.fish['星辉鱼'],{n:3,first:0,max:0})
  assert.deepEqual(r.state.growth.ach.first,{occurredAt:a,settledAt:a})
  assert.equal(r.state.customField,'keep-me')
- assert.deepEqual(r.missing,{saveId:true,seed:true})
+ assert.deepEqual(r.missing,{armory:true,saveId:true,seed:true})
  const r2=ledger.normalizeSave(JSON.stringify(r.state),now,{strict:false})
  assert.equal(r2.migrated,false)
  assert.deepEqual(r2.state.growth,r.state.growth)
@@ -272,7 +327,7 @@ test('五片水域各自权重合计 1，原湖 8 种，保留 16 个成就 id',
  assert.deepEqual(ledger.LAKES.map(l=>l.fish.length),[8,4,4,4,4])
  for(const lake of ledger.LAKES)assert.equal(Math.round(lake.fish.reduce((s,k)=>s+k[2],0)*1000)/1000,1)
  assert.deepEqual(ledger.ACHS.map(a=>a.id).sort(),
-  ['day8','elite1','first','fish1','fish4','fish8','focus3','island5','marathon','rest3','slime10','slime100','slime50','streak3','streak7','triple'])
+  ['armAll','armFirst','armSet','armThree','day8','elite1','first','fish1','fish4','fish8','focus3','island5','marathon','rest3','slime10','slime100','slime50','streak3','streak7','triple'])
  assert.equal(ledger.NEED(2),60);assert.equal(ledger.NEED(3),180)
 })
 

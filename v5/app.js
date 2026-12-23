@@ -5,27 +5,12 @@ const key='eight-island.v1', backupKey=key+'.bak', remindKey=key+'.remind', hour
 const blankState=ledger.blankState
 const sumsOf=ledger.sumsOf
 let state=blankState(), blocked=false, blockedWhy='', unsaved=false, conflict=false, rawStored=null, loadWarnings=[], importWarnings=[], importPrefs=null, importPrefsError=''
-// Weapon choice is a device preference. Never write a timer revision for it.
-const weaponKey=key+'.weapon'
-const slots=[...document.querySelectorAll('[data-weapon]')]
-function selectWeapon(value,preview=false){
- const weapon=value==='sword'?'sword':'wand'
- for(const button of slots)button.setAttribute('aria-pressed',button.dataset.weapon===weapon)
- motion.equip(weapon,preview)
+const slots=[$('#rack'),$('#chest')]
+$('#rack').onclick=()=>armoryUI.show(state.armory.equipped)
+$('#chest').onclick=()=>armoryUI.show()
+function legacyWeapon(){
+ try{return localStorage.getItem(key+'.weapon')}catch{return null}
 }
-function loadWeapon(){
- let weapon='wand'
- try{weapon=localStorage.getItem(weaponKey)}catch{}
- selectWeapon(weapon)
-}
-loadWeapon()
-for(const button of slots)button.addEventListener('click',()=>{
- if(conflict||state.mode!==0||!state.sprites)return
- const weapon=button.dataset.weapon
- selectWeapon(weapon,true)
- try{localStorage.setItem(weaponKey,weapon)}catch{} // Still usable for this visit.
-})
-addEventListener('storage',e=>{if(e.key===weaponKey)loadWeapon()})
 function warn(text){
  const w=$('#warning');w.textContent=text;w.hidden=!text
 }
@@ -39,6 +24,7 @@ function exportText(){
 function backupRaw(){try{return localStorage.getItem(backupKey)}catch{return null}}
 function fill(r){
  const s=r.state
+ if(r.missing.armory&&legacyWeapon()==='sword')s.armory.equipped='sword'
  if(r.missing.saveId)s.saveId=ledger.freshId()
  if(r.missing.seed)s.growth.seed=ledger.freshSeed()
  return s
@@ -70,6 +56,9 @@ try{
   if(r.migrated){try{localStorage.setItem(backupKey,raw)}catch{}}
   loadWarnings=r.warnings||[]
   state=fill(r)
+ }else if(['sword','wand'].includes(legacyWeapon())){
+  state.armory.owned.push('wand','sword')
+  state.armory.equipped=legacyWeapon()
  }
 }catch(err){
  blocked=true;blockedWhy=err.message||'格式无法识别'
@@ -197,6 +186,7 @@ function tick(){
  const sums=sumsOf(ledger.segmentsInDay(segs,ledger.localMidnight(now)))
  // 升级不一定伴随奖励，按真实计时检查等级，只有变化时才重绘。
  const real=sumsOf(ledger.realSegs(segs))
+ armoryUI.tick(real[0])
  const level=ledger.levelOf(ledger.totalMinutesOf(real))
  if(level!==badgeLevel)paintBadges(now)
  tabs.forEach((el,i)=>{
@@ -227,6 +217,7 @@ function sync(){
  $('#toggle span').textContent=label
  $('#toggle').setAttribute('aria-label',label)
  motion.sync(state)
+ armoryUI.onSync()
  tick()
 }
 let badgeLevel

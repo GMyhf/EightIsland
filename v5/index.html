@@ -74,11 +74,11 @@
     <time role="timer"></time>
   </section>
   <div class="actions" role="group" aria-label="计时与场景操作">
-    <button data-weapon="wand" aria-pressed="true" aria-label="装备星杖" title="星杖 · 远程施法"><img src="art/wand.png" alt=""><span>星杖</span></button>
+    <button id="rack" class="loadout" aria-label="武器库"><img alt=""><span>武器库</span></button>
     <button id="changeLake" class="lakeAction" aria-label="换湖" title="选择湖畔"><img src="art/lakes.png" alt=""><span>换湖</span></button>
     <button id="toggle"><i aria-hidden="true"></i><span>开始专注</span></button>
     <button id="fishGuide" class="lakeAction" aria-label="鱼图鉴" title="本湖鱼图鉴"><img src="art/fish-09.png" alt=""><span>图鉴</span></button>
-    <button data-weapon="sword" aria-pressed="false" aria-label="装备霜刃剑" title="霜刃剑 · 突进斩击"><img src="art/sword.png" alt=""><span>霜刃剑</span></button>
+    <button id="chest" class="loadout" aria-label="专注宝箱"><img alt=""><span>宝箱</span></button>
   </div>
   <nav aria-label="今日时长与场景切换"></nav>
   <div id="warning" role="status" hidden></div>
@@ -97,6 +97,7 @@
 <script src="motion.js"></script>
 <script src="ledger.js"></script>
 <script src="growth.js"></script>
+<script src="armory.js"></script>
 <script src="app.js"></script>
 <script src="panels.js"></script>
 </body>

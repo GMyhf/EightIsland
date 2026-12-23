@@ -1,6 +1,6 @@
 // Native pixel weapon art. Grip, blade and projectiles all use stage coordinates.
 function createArsenal({block,glow,spark,sprite,shadow,burst}) {
-  const ink='#190f2a', gold='#ffb630', white='#fffce6', ice='#80f3ff'
+  const ink='#190f2a', gold='#ffb630', white='#fffce6'
   const {min,max,round,sin,cos,PI}=Math
   const clamp=x=>min(1,max(0,x))
   const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
@@ -48,7 +48,104 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       }
     })
   }
-  function caster(x,y,t,p,pose,enemy,targetY) {
+  // The grip, limb tips and nock share the same local coordinates during the draw.
+  function bow(x,y,w,draw,tilt=0){
+    const point=(u,v)=>[x+cos(tilt)*u-sin(tilt)*v,y+sin(tilt)*u+cos(tilt)*v]
+    const bend=round(3*draw)
+    for(const d of [-1,1]){
+      const end=point(-6-bend,d*13)
+      line(...point(-7-draw*10,0),...end,0,'#fff0c0')
+      const limb=[point(0,0),point(1,d*4),point(-1-bend,d*8),point(-6-bend,d*12),end]
+      for(const r of [2,1,0])for(let i=1;i<limb.length;i++)
+        line(...limb[i-1],...limb[i],r,[w.light,w.dark,ink][r])
+      gem(...end,1,w.basic?'#efb569':gold)
+      if(!w.basic){
+        gem(...point(1,d*4),3,ink)
+        gem(...point(1,d*4),2,w.light)
+        gem(...point(1,d*4),1,white)
+        if(w.id==='leaf'){
+          for(let j=0;j<2;j++)line(...point(1-bend,d*(5+j*3)),...point(5-bend-j,d*(8+j*3)),1,j?w.dark:w.light)
+        }else if(w.id==='moon'){
+          line(...point(-3-bend,d*10),...point(1-bend,d*13),1,w.light)
+          dot(...point(2-bend,d*14),white)
+        }else{
+          for(let j=0;j<3;j++)line(...point(-2-bend,d*(6+j*2)),...point(5-bend-j,d*(7+j*3)),1,j%2?w.dark:w.light)
+        }
+      }
+    }
+    line(...point(0,-2),...point(0,2),1,'#723845')
+  }
+  function arrow(x,y,w){
+    line(x-18,y,x,y,1,ink);line(x-18,y,x,y,0,w.basic?'#ffcf87':white)
+    for(const d of [-1,1]){
+      line(x-17,y,x-20,y+2*d,1,w.dark)
+      line(x-15,y,x-18,y+2*d,0,w.light)
+      line(x-4,y+d*2,x,y,1,ink)
+      line(x-4,y+d*2,x,y,0,w.basic?'#e0e6e0':w.light)
+    }
+    gem(x-3,y,1,white)
+  }
+  function archer(x,y,t,p,pose,enemy,w){
+    const lift=ease(p/.24)-ease((p-.83)/.35)
+    const draw=ease(p/.45)-ease((p-.46)/.07)
+    const hx=x+13+round(5*lift),hy=y-12-round(lift*2)-(pose==='up'?1:0)
+    shadow(x,y,11)
+    sprite('mage-'+(lift>.45?'brace':pose),x-16,y-34)
+    arm(x,y,hx,hy)
+    bow(hx,hy,w,draw)
+    fist(hx,hy)
+    if(p<.48||p>1.05){
+      arrow(hx+11-round(10*draw),hy,w)
+      if(p<.48)fist(hx-7-round(draw*10),hy)
+    }else if(p<.86){
+      const u=(p-.48)/.38,X=hx+2+(enemy-hx-2)*u,Y=hy+(y-10-hy)*u-4*sin(PI*u)
+      if(!w.basic){
+        glow(X,Y,9,w.light+'99')
+        for(let j=1;j<9;j++)dot(X-j*2,Y+2*sin(j+u*12),j%2?w.dark:w.light)
+      }
+      arrow(X,Y,w)
+    }
+  }
+  function staff(x,y,tx,ty,w){
+    const bx=x-round((tx-x)*.38),by=y+round((y-ty)*.38)
+    line(bx,by,tx,ty,2,ink)
+    line(bx,by,tx,ty,1,w.basic?'#884131':'#a54139')
+    line(bx,by,tx,ty,0,w.basic?w.light:gold)
+    gem(bx,by,1,w.basic?w.light:gold)
+    if(w.basic){
+      line(tx,ty,tx-3,ty-3,2,ink)
+      line(tx,ty,tx+3,ty-4,2,ink)
+      line(tx,ty,tx-3,ty-3,1,w.dark)
+      line(tx,ty,tx+3,ty-4,1,w.light)
+      gem(tx,ty-3,1,'#acf18a')
+      return
+    }
+    const collarX=round(tx+(x-tx)*.47), collarY=round(ty+(y-ty)*.47)
+    gem(collarX,collarY,3,ink)
+    gem(collarX,collarY,2,gold)
+    gem(collarX,collarY,1,'#21c5ce')
+    dot(collarX,collarY,white)
+    if(w.id==='wand')star(tx,ty)
+    if(w.id==='bloom'){
+      for(let j=0;j<5;j++){
+        const a=j*PI*.4-PI/2,X=tx+cos(a)*4,Y=ty+sin(a)*4
+        gem(X,Y,3,ink);gem(X,Y,2,w.dark);gem(X,Y-1,2,w.light)
+      }
+      gem(tx,ty,2,gold);gem(tx,ty,1,white)
+    }
+    if(w.id==='tide'){
+      for(let i=0;i<10;i++){
+        const r=min(i+1,10-i,4)
+        gem(tx,ty+i-6,r+1,ink)
+      }
+      for(let i=0;i<9;i++){
+        const r=min(i+1,9-i,4)
+        block(tx-r,ty+i-6,2*r+1,1,i>4?w.dark:w.light)
+      }
+      gem(tx-1,ty-2,1,white);line(tx+2,ty,tx,ty+2,0,w.light)
+    }
+  }
+  function caster(x,y,t,p,pose,enemy,targetY,w) {
     const charge=ease(p/.38), release=ease((p-.38)/.11), back=ease((p-.84)/.34)
     const held=charge-back, thrust=release-back
     const breath=pose==='up'&&held<.4?1:0
@@ -57,20 +154,10 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     shadow(x,y,11)
     sprite('mage-'+(held>.4?'cast':pose),x-16,y-34)
     arm(x,y,hx,hy)
-    const bx=hx-round((tx-hx)*.38), by=hy+round((hy-ty)*.38)
-    line(bx,by,tx,ty,2,ink)
-    line(bx,by,tx,ty,1,'#a54139')
-    line(bx,by,tx,ty,0,gold)
-    gem(bx,by,1,gold)
-    const collarX=round(tx+(hx-tx)*.47), collarY=round(ty+(hy-ty)*.47)
-    gem(collarX,collarY,3,ink)
-    gem(collarX,collarY,2,gold)
-    gem(collarX,collarY,1,'#21c5ce')
-    dot(collarX,collarY,white)
+    if(!w.basic)glow(tx,ty,11+held*7,w.light+'79')
+    staff(hx,hy,tx,ty,w)
     fist(hx,hy)
-    glow(tx,ty,11+held*7,p<.47?'#ffcd3299':'#ffa4276b')
-    star(tx,ty)
-    if (t%2.4<.28)spark(tx+4,ty-5,1,white)
+    if (!w.basic&&t%2.4<.28)spark(tx+4,ty-5,1,white)
     if (p<.47) {
       for(let i=0;i<5;i++){
         const a=i*PI*.4+p*5,r=16-12*charge
@@ -81,18 +168,18 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       for(let j=7;j>=0;j--){
         const u=clamp((p-.47)/.39-j*.042)
         const px=tx+(enemy-tx)*u,py=ty+(targetY-ty)*u-6*sin(PI*u)
-        if(j)gem(px,py,j<4?2:1,j<4?'#ffcd42':'#ff783d')
+        if(j)gem(px,py,j<4?2:1,j<4?w.light:w.dark)
         else{
-          glow(px,py,13,'#ff9d34bb')
-          gem(px,py,4,'#ff9031')
-          gem(px,py,3,'#fff078')
+          glow(px,py,13,w.dark+'bb')
+          gem(px,py,4,w.dark)
+          gem(px,py,3,w.light)
           spark(px,py,5,white)
         }
       }
     }
   }
   // Rasterize the sword in the grip's coordinate frame. No image resampling.
-  function sword(x,y,angle,t) {
+  function sword(x,y,angle,t,w,hand=true) {
     const dx=cos(angle),dy=sin(angle)
     const at=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx]
     const tip=at(24,0)
@@ -100,28 +187,37 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     for(let j=min(-8,round(24*dy)-5);j<=max(8,round(24*dy)+5);j++){
       for(let i=min(-8,round(24*dx)-5);i<=max(8,round(24*dx)+5);i++){
         const u=i*dx+j*dy, v=j*dx-i*dy
-        const r=min(2.7,(24-u)*.52)
+        const width=w.basic?1.8:w.id==='flame'?3.6:w.id==='void'&&u>13&&u<17?1.35:2.7
+        const r=min(width,(24-u)*(w.basic?1.2:.52))
         if(u<4||Math.abs(v)>r+1.12)continue
         let c=ink
-        if(Math.abs(v)<=r)c=v<-.6||Math.abs(u-shine+v*.6)<1?'#f8ffff':v<.35?'#c1fbff':v<1.8?'#54cbff':'#3771ce'
+        if(Math.abs(v)<=r)c=w.basic?(v<0?'#ffdc91':v<1?w.light:w.dark):
+          v<-1.1||Math.abs(u-shine+v*.6)<1?white:v<0?w.light:v<1.7?w.dark:w.id==='void'?'#211843':w.light
         dot(x+i,y+j,c)
       }
     }
     for(const r of [2,1]){
       line(...at(-5,0),...at(5,0),r,r===2?ink:'#91344c')
-      for(const s of [-1,1])line(...at(4,0),...at(6,s*5),r,r===2?ink:gold)
+      for(const s of [-1,1])line(...at(4,0),...at(6,s*5),r,r===2?ink:w.basic?w.dark:gold)
     }
+    if(w.basic){
+      line(...at(4,-4),...at(4,4),0,w.light)
+      if(hand)fist(x,y)
+      return
+    }
+    if(w.id==='flame')for(let i=0;i<3;i++)line(...at(7+i*4,-3),...at(10+i*4,-5),1,i%2?w.dark:w.light)
+    if(w.id==='void')for(const s of [-1,1])line(...at(5,s*4),...at(10,s*5),1,w.light)
     for(const s of [-1,1])line(...at(5,s*2),...at(7,s*5),0,'#fff090')
-    for(const u of [9,12,15])dot(...at(u,0),'#3781db')
+    for(const u of [9,12,15])dot(...at(u,0),w.id==='sword'?'#3781db':white)
     gem(...at(-5,0),1,gold)
     gem(...at(5,0),3,ink)
     gem(...at(5,0),2,'#e7274a')
     gem(...at(5,0),1,'#ff7452')
     dot(...at(5,-1),white)
     if(t%3<.35)spark(...tip,1,white)
-    fist(x,y)
+    if(hand)fist(x,y)
   }
-  function trail(x,y,angle,p) {
+  function trail(x,y,angle,p,w) {
     const fade=clamp((p-.57)/.16)
     const span=(angle+1.55)*(1-fade)
     for(let j=0;j<66;j++){
@@ -129,15 +225,16 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       const width=round((1-f*f)*(1-fade)*6)
       for(let k=0;k<=width;k++){
         const dist=r-k
-        dot(x+dist*cos(a),y+dist*sin(a),k===0?'#4976fa':k<=2?ice:k===3?white:'#43bbff')
+        dot(x+dist*cos(a),y+dist*sin(a),k===0?w.dark:k<=2?w.light:k===3?white:w.dark)
       }
     }
     for(let j=0;j<7;j++){
       const a=angle-span*(j+1)/8,r=30+j%3
-      dot(x+r*cos(a),y+r*sin(a),ice)
+      dot(x+r*cos(a),y+r*sin(a),w.light)
     }
   }
-  function fighter(x,y,t,p,pose,enemy){
+  function fighter(x,y,t,p,pose,enemy,w){
+    const ice=w.light
     const prep=ease(p/.28),dash=ease((p-.27)/.24),cut=ease((p-.39)/.22)
     const retreat=ease((p-.78)/.46)
     const active=prep-retreat, stride=dash-retreat
@@ -156,8 +253,8 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     const hy=y-air-10-(pose==='up'?1:0)-round(4*active-5*(cut-retreat))
     arm(pivot,y-air,hx,hy)
     const angle=-.91-.62*active+1.78*(cut-retreat)
-    if(p>.4&&p<.73)trail(hx,hy,angle,p)
-    sword(hx,hy,angle,t)
+    if(p>.4&&p<.73)trail(hx,hy,angle,p,w)
+    sword(hx,hy,angle,t,w)
     if(p>.49&&p<.72){
       const f=(p-.49)/.23
       const r=round(12*sin(f*PI))
@@ -167,7 +264,7 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
     }
   }
   function draw({x,y,t,phase:p,enemy,weapon,reward,elite}){
-    const melee=weapon==='sword', impact=p-(melee ? .535 : .86)
+    const w=ledger.weaponOf(weapon),melee=w.type==='sword', impact=p-(melee ? .535 : .86)
     const pose=t%4.5>4.32?'wink':sin(t*4)>0?'up':'idle'
     const hit=impact>=0&&impact<.42, gone=reward&&impact>=0&&impact<.96
     const jump=t%2.6
@@ -179,9 +276,15 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       shadow(enemy+recoil,y,11-lift*.4)
       sprite('slime-'+(elite&&impact<0?1:0)+'-'+frame,enemy-13+recoil,y-23-lift)
     }
-    if(melee)fighter(x,y,t,p,pose,enemy)
-    else caster(x,y,t,p,pose,enemy,y-10-lift)
-    if(hit||gone)burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':melee?ice:'#fff5ac')
+    if(melee)fighter(x,y,t,p,pose,enemy,w)
+    else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
+    else caster(x,y,t,p,pose,enemy,y-10-lift,w)
+    if(hit||gone)burst(enemy,y-10-lift,impact/(gone ? .96 : .42),gone?'#ffec69':w.light)
   }
-  return {draw}
+  function icon(w){
+    if(w.type==='sword')sword(11,25,-PI/4,1,w,false)
+    else if(w.type==='wand')staff(12,25,23,12,w)
+    else {bow(20,16,w,0,-PI/4);line(9,26,26,9,1,ink);line(9,26,26,9,0,white);gem(26,9,2,w.light)}
+  }
+  return {draw,icon}
 }

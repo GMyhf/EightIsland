@@ -325,30 +325,31 @@ nav button[aria-pressed=true] .bar{background:#665a6f}
 nav button[aria-pressed=true]:after {content:'';position:absolute;top:8%;left:47%;width:6%;height:var(--unit);background:var(--light)}
 #toggle:before {box-shadow:inset 0 0 0 var(--unit) var(--rim),inset 0 calc(2 * var(--unit)) var(--light),inset 0 calc(-2 * var(--unit)) var(--rim)}
 #toggle{min-width:9.4em}
-/* Keep the timer centred when the two loadout slots disappear. */
-body:not([data-mode="0"]) [data-weapon],body:not(.sprites) [data-weapon]{display:none}
-[data-weapon]{
-  --tint:#ffcd53;--inside:#543343;
+/* The rack and chest stay usable when the character layer is hidden. */
+body:not([data-mode="0"]) .loadout{display:none}
+.loadout{
   position:relative;isolation:isolate;clip-path:var(--cut);display:flex;align-items:center;justify-content:center;
   width:6.5em;height:clamp(46px,6.4dvh,66px);padding:0;gap:6px;
   font:clamp(17px,2.2dvh,22px)/1 var(--head);
-  background:var(--edge);color:#e0e8ff;text-shadow:0 2px #151027
+  background:var(--edge);color:#fff4d8;text-shadow:0 2px #151027
 }
-[data-weapon=sword]{--tint:#79eaff;--inside:#203963}
-[data-weapon]:before{
-  content:"";position:absolute;inset:3px;background:#232b4b;z-index:-1;clip-path:var(--cut);
-  box-shadow:inset 0 0 0 2px #697699,inset 0 -6px #161832
+.loadout:before{
+  content:"";position:absolute;inset:3px;background:#2b3856;z-index:-1;clip-path:var(--cut);
+  box-shadow:inset 0 0 0 2px #8392b0,inset 0 5px #485d82,inset 0 -6px #161832
 }
-[data-weapon][aria-pressed=true]{color:var(--tint)}
-[data-weapon][aria-pressed=true]:before{
-  background:var(--inside);box-shadow:inset 0 0 0 3px var(--tint),inset 0 6px #ffffff38,inset 0 -6px #0e1138a6
+.loadout[data-ready=true]{color:var(--gold)}
+.loadout[data-ready=true]:before{
+  background:#633046;box-shadow:inset 0 0 0 3px var(--gold),inset 0 6px #ffffff38,inset 0 -6px #361937
 }
-[data-weapon] img{width:clamp(24px,3.6dvh,36px)}
-[data-weapon]:focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
+.loadout[data-ready=true]:after{
+ content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;background:#fff599;box-shadow:0 0 0 2px #bd4435
+}
+.loadout img{width:clamp(32px,4.4dvh,44px)}
+.loadout:focus-visible:before,#toggle:focus-visible:before{box-shadow:inset 0 0 0 4px #fff}
 @media(max-width:620px),(max-height:530px){
-  [data-weapon]{height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
-  [data-weapon] span{display:none}
-  [data-weapon] img{width:60%}
+  .loadout{height:clamp(44px,6.3dvh,56px);aspect-ratio:1;width:auto;flex:none}
+  .loadout span{display:none}
+  .loadout img{width:85%}
 }
 @media(max-width:340px){
   .actions{gap:5px}
@@ -395,4 +396,69 @@ dialog .dex div:not(.earned) img{filter:saturate(.86) brightness(.95)}
 @media(max-height:530px) and (orientation:landscape){
   .lakeAction{height:clamp(35px,9dvh,48px)}
   .lakeList img{max-height:64px}
+}
+/* Weapon collection */
+dialog:has(.armory) #body{padding:12px 16px 16px}
+.armory .showcase{
+  position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background-size:100% 100%;
+  image-rendering:pixelated;height:clamp(98px,17dvh,148px);border:3px solid #10132a
+}
+.showcase:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 40%,transparent),transparent 33%);z-index:-1}
+.showcase img{height:78%;position:absolute;top:4%;filter:drop-shadow(0 5px #110e2744)}
+.showcase span{position:absolute;top:6px;left:6px;background:#15152e;color:var(--glow);padding:2px 8px;border:1px solid}
+@keyframes unveil{0%{transform:translateY(16px);filter:brightness(4);opacity:.4}50%{transform:translateY(-6px);filter:brightness(1.6)}100%{transform:none}}
+/* The item is already saved before the chest opens. Static mode shows it immediately. */
+.showcase .lid,.showcase .boxBase,.showcase .flash{display:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .showcase .reveal{animation:unveil .45s steps(10,end) .36s backwards}
+ body:not(.still) .showcase .boxBase,body:not(.still) .showcase .lid{
+   display:block;clip-path:inset(48% 0 0);filter:none;animation:unbox .52s steps(10,end) both
+ }
+ body:not(.still) .showcase .lid{clip-path:inset(0 0 52%);animation-name:openLid}
+ body:not(.still) .showcase .flash{
+  display:block;position:absolute;width:6px;height:6px;background:#fff5bf;
+  box-shadow:0 -36px white,0 36px white,46px 0 #ffd878,-46px 0 #ffd878,29px -23px #fff2a4,-29px -23px #fff2a4,29px 23px white,-29px 23px white;
+  animation:sparks .56s steps(11,end) .23s both
+ }
+}
+@keyframes openLid{0%,24%{transform:none}60%{opacity:1;transform:translateY(-17%)}100%{opacity:0;transform:translateY(-37%)}}
+@keyframes unbox{0%,50%{opacity:1;transform:none}100%{opacity:0;transform:translateY(32%)}}
+@keyframes sparks{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(.83)}100%{opacity:0;transform:scale(1.64)}}
+.itemTitle,.shelfTitle,#charge{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.itemTitle{padding:8px 4px;min-height:70px}
+.itemTitle b{display:block;font:24px/1.25 var(--head);color:#ffe599}
+#body .armory small{line-height:1.5}
+#charge{padding:9px;background:#111932;border:2px solid #354566}
+#charge>div{flex:1;min-width:0}
+#balance{color:var(--gold);line-height:1.5;letter-spacing:.035em}
+.chargeBar{background:#354261;position:relative;height:9px;margin-top:5px}
+.chargeBar i{display:block;height:100%;width:var(--fill);background:#ffbe4c;box-shadow:inset 0 2px #ffe895}
+.chargeBar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#111932 calc(10% - 2px) 10%)}
+#body .armory #draw,#body .armory #wear{background:#ffc957;color:#331c32;min-width:96px;padding:0 10px 2px;height:40px;box-shadow:inset 0 3px #fff4a6,inset 0 -4px #bf6732;clip-path:var(--cut)}
+#body .armory #wear{background:#71eacb;box-shadow:inset 0 3px #caffea,inset 0 -4px #238988}
+#body .armory #draw:disabled{background:#384663;color:#c2cce0;box-shadow:inset 0 2px #526388,inset 0 -4px #20293f;opacity:1}
+.lockedText{color:#b7bbd5}
+.rules{margin:7px 0 11px}
+.shelfTitle{border-top:2px solid #364562;color:var(--gold);padding:10px 1px 7px}
+.shelfTitle span:last-child{color:#92e6db}
+.armGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#body .armGrid button{position:relative;display:grid;justify-items:center;gap:1px;padding:2px 1px 7px;color:#fff4df;line-height:1.25;background:#303f62;border:2px solid #536487;box-shadow:inset 0 2px #ffffff15,inset 0 -3px #0e122951}
+#body .armGrid button.locked{background:#1d2946;color:#a9b4d1;border-color:#364566}
+.armGrid img{width:clamp(36px,6.4dvh,60px);max-width:100%}
+.armGrid .locked img{opacity:.65;filter:saturate(.6)}
+.armGrid .locked:before{content:"";position:absolute;top:8px;right:5px;width:7px;height:6px;background:#929cbd;box-shadow:0 -3px 0 -1px #19203a,0 -4px 0 -1px #929cbd}
+.armGrid .inUse:after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;background:#77edd1;box-shadow:0 0 0 2px #103745;transform:rotate(45deg)}
+#body .armGrid button[aria-pressed=true]{border-color:var(--gold);background:#49304a;color:#ffdf82}
+.unlocks{color:#ffdc84;text-align:center;padding:4px 0 8px}
+#armError{color:#ff9785}
+@media(max-width:450px),(max-height:820px){
+ dialog:has(.armory) #body{padding:9px}
+ .itemTitle{padding:4px 2px;min-height:56px}
+ .armGrid{gap:4px}
+ #charge{padding:5px}
+ #body .armory #draw,#body .armory #wear{min-width:84px}
+ .rules{margin:6px 0}
+ .shelfTitle{padding:6px 0}
+ .armGrid img{width:clamp(36px,5.8dvh,48px)}
+ .armory .showcase{height:clamp(82px,14dvh,120px)}
 }

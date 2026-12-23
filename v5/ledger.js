@@ -42,7 +42,52 @@ const ledger=(()=>{
  const lakeOf=id=>LAKES.find(l=>l.id===id)||LAKES[0]
  const KINDS=LAKES.flatMap(l=>l.fish)
  const TITLES=[[1,'初登岛'],[2,'见习岛民'],[3,'巡林者'],[4,'泉语者'],[6,'观星者'],[8,'守岛人'],[10,'潮汐编织者'],[13,'岛主']]
+ // Four items per family. The three training weapons are always available.
+ const WEAPONS=[
+  ['woodBow','木弓','bow','练习箭','#edaf64','#93502d'],
+  ['leaf','青藤弓','bow','飞叶箭','#91ed72','#15806a'],
+  ['moon','月影弓','bow','弦月箭','#cda1ff','#7244c5'],
+  ['sun','逐日弓','bow','流火箭','#ffca42','#e13b2b'],
+  ['woodSword','木剑','sword','直斩','#e9ae60','#92502c'],
+  ['sword','霜刃剑','sword','冰霜斩','#80f3ff','#3771ce'],
+  ['flame','赤焰剑','sword','烈焰斩','#ff9946','#d63148'],
+  ['void','夜幕剑','sword','暗影斩','#d49bff','#8040cf'],
+  ['woodWand','木法杖','wand','魔法弹','#e3af6e','#935839'],
+  ['tide','潮汐杖','wand','水波弹','#6ef7ea','#1678c3'],
+  ['bloom','花语杖','wand','花瓣弹','#ffaac9','#cc376e'],
+  ['wand','星杖','wand','蓄力星弹','#ffdc43','#ff7823']
+ ].map(([id,name,type,move,light,dark])=>({id,name,type,move,light,dark,basic:id.startsWith('wood')}))
+ const weaponOf=id=>WEAPONS.find(w=>w.id===id)
+ const starters=WEAPONS.filter(w=>w.basic).map(w=>w.id)
+ const blankArmory=()=>({owned:[...starters],equipped:'woodBow',draws:0,spentMs:0})
+ const DRAW_STEP=3600000
+ function charge(armory,workMs){
+  const progress=Math.max(0,Math.min(DRAW_STEP,workMs-armory.spentMs))
+  return {ready:progress===DRAW_STEP,remaining:DRAW_STEP-progress,progress}
+ }
+ function armoryStats(a){
+  const counts=['bow','sword','wand'].map(type=>WEAPONS.filter(w=>w.type===type&&!w.basic&&a.owned.includes(w.id)).length)
+  return {draws:a.draws,versatile:counts.every(n=>n>0),master:counts.some(n=>n===3),complete:a.owned.length===WEAPONS.length}
+ }
+ // Consume the entire charge, including time spent waiting at the one-chest cap.
+ // A failed save can be retried without rerolling. The timer and other reward lines are untouched.
+ function drawWeapon(state,now){
+  const a=state.armory,work=sumsOf(realSegs(segmentsAt(state,now)))[WORK]
+  if(!charge(a,work).ready)return null
+  const missing=WEAPONS.filter(w=>!a.owned.includes(w.id))
+  const pool=missing.length?missing:WEAPONS.filter(w=>!w.basic)
+  const draws=a.draws+1
+  const item=pool[Math.floor(seeded(state.growth.seed)('weapon',draws)*pool.length)]
+  const owned=missing.length?[...a.owned,item.id]:a.owned
+  const next={...state,armory:{...a,owned,draws,spentMs:work}}
+  const {state:s,result}=applyDue(next,[],now)
+  return {state:s,item,fresh:!!missing.length,achieved:result.achieved}
+ }
  const ACHS=[
+  {id:'armFirst',name:'初开宝箱',desc:'首次抽取武器',check:t=>t.arm.draws>=1},
+  {id:'armThree',name:'三艺兼修',desc:'弓、剑、法杖各收集一件非初始武器',check:t=>t.arm.versatile},
+  {id:'armSet',name:'独门绝技',desc:'集齐任一类的四件武器',check:t=>t.arm.master},
+  {id:'armAll',name:'满架星辉',desc:'集齐全部十二件武器',check:t=>t.arm.complete},
   {id:'first',name:'第一班岗',desc:'专注累计 25 分钟',check:t=>t.min[0]>=25},
   {id:'focus3',name:'入定',desc:'专注达到 Lv.3',check:t=>t.lv[0]>=3},
   {id:'day8',name:'整日行者',desc:'单日专注满 8 小时',check:t=>t.day8},
@@ -63,7 +108,7 @@ const ledger=(()=>{
  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
  const isInt=n=>Number.isSafeInteger(n)
  const p2=n=>String(n).padStart(2,'0')
- const blankState=()=>({v3:true,lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
+ const blankState=()=>({v3:true,armory:blankArmory(),lake:LAKES[0].id,mode:0,start:null,elapsed:0,log:[],sprites:true,still:false})
  const blankGrowth=()=>({ach:{},fish:{},kills:0,catches:0,killGiven:0,catchGiven:0,markGiven:0,marks:0,
   elite:0,lastCatch:null,seed:null,events:[],batch:0})
 
@@ -111,6 +156,7 @@ const ledger=(()=>{
 
  // 补齐机制字段，不动任何已发奖励。可重复调用。
  function ensureState(s){
+  if(!s.armory)s.armory=blankArmory()
   s.lake=lakeOf(s.lake).id
   if(!isObj(s.growth))s.growth=blankGrowth()
   const g=s.growth,b=blankGrowth()
@@ -458,7 +504,7 @@ const ledger=(()=>{
   days.forEach(o=>{if(o.ms[WORK]>=GOAL_MIN*60000)day8=true})
   const known=new Set(KINDS.map(k=>k[0]))
   const kinds=Object.keys(g.fish||{}).filter(k=>{const f=g.fish[k];return known.has(k)&&(isObj(f)?f.n:f)>0}).length
-  return{ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
+  return{arm:armoryStats(state.armory||blankArmory()),ms,min,lv,total,totalLv:levelOf(total),longest,day8,streak:streakOf(days,now),bestStreak:bestStreakOf(days),
    kills:g.kills||0,catches:g.catches||0,marks:g.marks||0,kinds,elite:g.elite||0,
    killStep:KILL_STEP/60000,catchStep:CATCH_STEP/60000}
  }
@@ -662,6 +708,23 @@ const ledger=(()=>{
   const segs=log.map(e=>e.slice())
   if(state.start!=null&&state.start<now)segs.push([state.mode,state.start,now,'timer'])
   const real=segs.filter(e=>e[3]!=='manual'),ms=sumsOf(real)
+  if(s.armory==null){
+   // V5.2 and V5.3 granted both weapons to everyone. Preserve them in old saves.
+   state.armory=blankArmory()
+   state.armory.owned.push('wand','sword')
+   state.armory.equipped='wand'
+  }else{
+   const a=s.armory
+   if(!isObj(a)||!Array.isArray(a.owned)||!a.owned.every(id=>weaponOf(id))||
+      !starters.every(id=>a.owned.includes(id))||new Set(a.owned).size!==a.owned.length||
+      !a.owned.includes(a.equipped)||!isInt(a.draws)||a.draws<0||!isInt(a.spentMs)||a.spentMs<0||
+      a.spentMs<a.draws*DRAW_STEP||(!a.draws&&a.spentMs!==0))return bad('武器库记录有误。')
+   if(a.spentMs>ms[WORK]){
+    if(strict)return bad('武器抽取记录超过实际工作时长。')
+    warnings.push({code:'armory-ahead',message:'抽取记录超过工作时长，请核对设备时间。'})
+   }
+   state.armory={owned:[...a.owned],equipped:a.equipped,draws:a.draws,spentMs:a.spentMs}
+  }
   const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
@@ -669,10 +732,10 @@ const ledger=(()=>{
     detail:{killGiven:state.growth.killGiven,capK,catchGiven:state.growth.catchGiven,capC,markGiven:state.growth.markGiven,capM}})
   }
   return{ok:true,state,migrated:ver<SCHEMA,warnings,
-   missing:{saveId:state.saveId==null,seed:state.growth.seed==null}}
+   missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,

@@ -10,7 +10,7 @@ let guideLake
 function openPanel(name,initial=0){
  if(modal.open)return
  guideLake=state.lake;activePanel=name;section=initial;offset=0;pending=null;slimeOpen=false;bf={open:false};dropArm=null;weekOffset=0;remindNote='';remindPending=null;importPrefs=null;importPrefsError=''
- $('#panelTitle').textContent={lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
+ $('#panelTitle').textContent={armory:'武器库',lakes:'选择湖畔',history:'时间记录',growth:'成长手册',settings:'小岛设置'}[name]
  content.innerHTML='';renderPanel();modal.showModal();content.scrollTop=0
 }
 for(const [id,k] of [['growth','growth'],['historyBtn','history'],['settings','settings']])$('#'+id).onclick=()=>openPanel(k)
@@ -252,11 +252,12 @@ function settingsView(){
   '<div class="rowtitle">计时方式</div><p class="note">大钟显示本次时长，下方每格代表今天的 1 小时。三项各以 8 小时为目标，超时继续记录。</p><p class="note">计时中切换场景会立即转入下一段。暂停时可以先选场景，按开始再计时。关闭网页后时间仍会累计，结束请按暂停。</p>'
 }
 function renderPanel(keep=false){
- const html={lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
+ const html={armory:armoryUI.view,lakes:lakeView,history:historyView,growth:growthView,settings:settingsView}[activePanel]()
  const scroll=content.scrollTop,focused=document.activeElement
- const attr=['step','section','day','week','guide','lake'].find(a=>focused?.dataset?.[a]!=null)
+ const attr=['step','section','day','week','guide','lake','item'].find(a=>focused?.dataset?.[a]!=null)
  const id=['sprites','still','remindOn','remindMin','remindSound','remindRetry','remindAgain'].find(a=>focused?.id===a)
  content.innerHTML=html
+ if(activePanel==='armory')armoryUI.tick(ledger.stats(state,Date.now()).ms[0])
  if(keep&&attr)content.querySelector('[data-'+attr+'="'+focused.dataset[attr]+'"]')?.focus({preventScroll:true})
  else if(keep&&id)content.querySelector('#'+id)?.focus({preventScroll:true})
  content.scrollTop=keep?scroll:0
@@ -264,6 +265,7 @@ function renderPanel(keep=false){
 content.onclick=e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
+ if(activePanel==='armory'){armoryUI.handle(b);return}
  if(b.dataset.lake){travel(b.dataset.lake);return}
  if(b.dataset.guide){guideLake=b.dataset.guide;renderPanel(true);return}
  if(b.dataset.section!=null){section=Number(b.dataset.section);offset=0;dropArm=null;renderPanel();return}
@@ -350,7 +352,7 @@ content.onchange=async e=>{
   const prefs=importPrefs
    ?'<label>同时恢复备份里的提醒设置<small>提醒 '+(importPrefs.enabled?'开':'关')+' · 连续专注 '+importPrefs.minutes+' 分钟 · 声音 '+(importPrefs.sound?'开':'关')+'。不勾选则保留本机当前的提醒设置。</small><input type="checkbox" id="importPrefs"></label>'
    :(importPrefsError?'<p class="note">备份里的提醒设置无法识别（'+esc(importPrefsError)+'），导入后仍使用本机当前的提醒设置。</p>':'')
-  out.innerHTML='备份中有 '+pending.log.length+' 段记录。'+(pending.start?'包含正在进行的计时，将从备份中的开始时间继续累计。':'')+(notes?'<br>注意：'+notes+'。':'')+prefs+'确认后将覆盖当前记录，请先导出备份。<div class="storage"><button id="cancel">取消</button><button id="accept">确认覆盖</button></div>'
+  out.innerHTML='备份中有 '+pending.log.length+' 段记录、'+pending.armory.owned.length+' 件武器。'+(pending.start?'包含正在进行的计时，将从备份中的开始时间继续累计。':'')+(notes?'<br>注意：'+notes+'。':'')+prefs+'确认后将覆盖当前记录，请先导出备份。<div class="storage"><button id="cancel">取消</button><button id="accept">确认覆盖</button></div>'
  }catch(err){out.textContent=err instanceof SyntaxError?'无法解析此文件，请选择 JSON 存档。':err.message}
 }
 setInterval(()=>{

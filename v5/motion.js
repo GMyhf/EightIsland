@@ -106,9 +106,9 @@ const motion = (() => {
     }
   }
   const arsenal=createArsenal({block,glow,spark,sprite,shadow,burst})
-  let weapon='wand', lastSwing=null
+  let weapon='woodBow', lastSwing=null
   function equip(next,preview=false){
-    weapon=next==='sword'?'sword':'wand'
+    weapon=next
     canvas.dataset.equipped=weapon
     if(mode!==0||!visible)return
     const now=performance.now()
