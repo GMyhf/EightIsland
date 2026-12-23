@@ -43,7 +43,7 @@ const ledger=(()=>{
  const KINDS=LAKES.flatMap(l=>l.fish)
  const TITLES=[[1,'初登岛'],[2,'见习岛民'],[3,'巡林者'],[4,'泉语者'],[6,'观星者'],[8,'守岛人'],[10,'潮汐编织者'],[13,'岛主']]
  // Four items per family. The three training weapons are always available.
- const WEAPONS=[
+ const STANDARD_WEAPONS=[
   ['woodBow','木弓','bow','练习箭','#edaf64','#93502d'],
   ['leaf','青藤弓','bow','飞叶箭','#91ed72','#15806a'],
   ['moon','月影弓','bow','弦月箭','#cda1ff','#7244c5'],
@@ -57,6 +57,15 @@ const ledger=(()=>{
   ['bloom','花语杖','wand','花瓣弹','#ffaac9','#cc376e'],
   ['wand','星杖','wand','蓄力星弹','#ffdc43','#ff7823']
  ].map(([id,name,type,move,light,dark])=>({id,name,type,move,light,dark,basic:id.startsWith('wood')}))
+ // Only the nine regular upgrades can roll. Milestones grant an extra sword.
+ const DRAW_POOL=STANDARD_WEAPONS.filter(w=>!w.basic)
+ const PRIZES=[
+  {id:'forge',name:'熔金重剑',type:'sword',move:'熔金裂地',light:'#ffdc66',dark:'#ef5c24',
+   feat:'arm100',achievement:'百炼成钢',threshold:100,hidden:false},
+  {id:'heaven',name:'太虚剑',type:'sword',move:'万剑归宗',light:'#88ffec',dark:'#138cb7',
+   feat:'arm10000',achievement:'万剑归宗',threshold:10000,hidden:true}
+ ]
+ const WEAPONS=[...STANDARD_WEAPONS,...PRIZES]
  const weaponOf=id=>WEAPONS.find(w=>w.id===id)
  const starters=WEAPONS.filter(w=>w.basic).map(w=>w.id)
  const blankArmory=()=>({owned:[...starters],equipped:'woodBow',draws:0,spentMs:0})
@@ -66,28 +75,29 @@ const ledger=(()=>{
   return {ready:progress===DRAW_STEP,remaining:DRAW_STEP-progress,progress}
  }
  function armoryStats(a){
-  const counts=['bow','sword','wand'].map(type=>WEAPONS.filter(w=>w.type===type&&!w.basic&&a.owned.includes(w.id)).length)
-  return {draws:a.draws,versatile:counts.every(n=>n>0),master:counts.some(n=>n===3),complete:a.owned.length===WEAPONS.length}
+  const counts=['bow','sword','wand'].map(type=>DRAW_POOL.filter(w=>w.type===type&&a.owned.includes(w.id)).length)
+  return {draws:a.draws,versatile:counts.every(n=>n>0),master:counts.some(n=>n===3),complete:STANDARD_WEAPONS.every(w=>a.owned.includes(w.id))}
  }
  // Consume the entire charge, including time spent waiting at the one-chest cap.
  // A failed save can be retried without rerolling. The timer and other reward lines are untouched.
  function drawWeapon(state,now){
   const a=state.armory,work=sumsOf(realSegs(segmentsAt(state,now)))[WORK]
   if(!charge(a,work).ready)return null
-  const missing=WEAPONS.filter(w=>!a.owned.includes(w.id))
-  const pool=missing.length?missing:WEAPONS.filter(w=>!w.basic)
   const draws=a.draws+1
-  const item=pool[Math.floor(seeded(state.growth.seed)('weapon',draws)*pool.length)]
-  const owned=missing.length?[...a.owned,item.id]:a.owned
+  const item=DRAW_POOL[Math.floor(seeded(state.growth.seed)('weapon',draws)*DRAW_POOL.length)]
+  const fresh=!a.owned.includes(item.id)
+  const owned=fresh?[...a.owned,item.id]:a.owned
   const next={...state,armory:{...a,owned,draws,spentMs:work}}
   const {state:s,result}=applyDue(next,[],now)
-  return {state:s,item,fresh:!!missing.length,achieved:result.achieved}
+  return {state:s,item,fresh,achieved:result.achieved,rewards:result.rewards}
  }
  const ACHS=[
+  ...PRIZES.map(w=>({id:w.feat,name:w.achievement,desc:'累计抽取 '+w.threshold+' 把武器',reward:w.id,
+   hidden:w.hidden,check:t=>t.arm.draws>=w.threshold})),
   {id:'armFirst',name:'初开宝箱',desc:'首次抽取武器',check:t=>t.arm.draws>=1},
   {id:'armThree',name:'三艺兼修',desc:'弓、剑、法杖各收集一件非初始武器',check:t=>t.arm.versatile},
-  {id:'armSet',name:'独门绝技',desc:'集齐任一类的四件武器',check:t=>t.arm.master},
-  {id:'armAll',name:'满架星辉',desc:'集齐全部十二件武器',check:t=>t.arm.complete},
+  {id:'armSet',name:'独门绝技',desc:'集齐任一类的四件常规武器',check:t=>t.arm.master},
+  {id:'armAll',name:'满架星辉',desc:'集齐十二件常规武器',check:t=>t.arm.complete},
   {id:'first',name:'第一班岗',desc:'专注累计 25 分钟',check:t=>t.min[0]>=25},
   {id:'focus3',name:'入定',desc:'专注达到 Lv.3',check:t=>t.lv[0]>=3},
   {id:'day8',name:'整日行者',desc:'单日专注满 8 小时',check:t=>t.day8},
@@ -514,7 +524,7 @@ const ledger=(()=>{
   const before=stats(state,now),g=state.growth||blankGrowth()
   const ng={...g,ach:{...g.ach},fish:{},events:[...(g.events||[])]}
   for(const [k,v] of Object.entries(g.fish||{}))ng.fish[k]={...v}
-  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],levels:[],changed:false}
+  const out={kills:0,catches:0,marks:0,elite:0,species:[],events:[],achieved:[],rewards:[],levels:[],changed:false}
   const batch=(g.batch||0)+1
   for(const ev of events){
    // 序号不大于游标说明这一笔已经结算过，重放时直接跳过，保证每个有效序号至多一次。
@@ -549,9 +559,15 @@ const ledger=(()=>{
    ng.ach[a.id]={occurredAt:at!=null?at:now,settledAt:now}
    out.achieved.push({...a,occurredAt:ng.ach[a.id].occurredAt,settledAt:now})
   }
+  // Also reconcile saves from before milestone rewards. Never count a gift as a draw.
+  for(const w of PRIZES){
+   if(after.arm.draws<w.threshold||next.armory.owned.includes(w.id))continue
+   next.armory={...next.armory,owned:[...next.armory.owned,w.id]}
+   out.rewards.push(w)
+  }
   LINES.forEach(([name,i])=>{if(after.lv[i]>before.lv[i])out.levels.push({line:name,level:after.lv[i]})})
   if(after.totalLv>before.totalLv)out.levels.push({line:'总等级',level:after.totalLv,title:titleOf(after.totalLv)})
-  out.changed=!!(out.events.length||out.achieved.length||out.levels.length)
+  out.changed=!!(out.rewards.length||out.events.length||out.achieved.length||out.levels.length)
   return{state:next,result:out}
  }
 
@@ -589,8 +605,8 @@ const ledger=(()=>{
    marks:{total:grants.length,today:grants.filter(o=>o.day===todayKey).length,cap:MARK_CAP},
    collection:{kills:t.kills,elite:t.elite,catches:t.catches,firstKillAt:killTimeAt(real,g,1)||0,
     discovered:kinds.filter(k=>k.n>0).length,kinds},
-   achievements:ACHS.map(a=>{const r=ach[a.id]
-    return{id:a.id,name:a.name,desc:a.desc,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
+   achievements:ACHS.filter(a=>!a.hidden||ach[a.id]).map(a=>{const r=ach[a.id]
+    return{id:a.id,name:a.name,desc:a.desc,reward:a.reward,hidden:a.hidden,earned:!!r,occurredAt:r?r.occurredAt:0,settledAt:r?r.settledAt:0}}),
    events:(g.events||[]).slice().reverse(),
    warnings:detectAnomalies(state,now)
   }
@@ -725,6 +741,10 @@ const ledger=(()=>{
    }
    state.armory={owned:[...a.owned],equipped:a.equipped,draws:a.draws,spentMs:a.spentMs}
   }
+  for(const w of PRIZES){
+   if(state.armory.draws<w.threshold&&(state.armory.owned.includes(w.id)||state.growth.ach[w.feat]))
+    return bad('成就奖励与累计抽取次数不符。')
+  }
   const capK=Math.floor(ms[WORK]/KILL_STEP),capC=Math.floor(ms[FREE]/CATCH_STEP),capM=markGrants(real).length
   if(state.growth.killGiven>capK||state.growth.catchGiven>capC||state.growth.markGiven>capM){
    if(strict)return bad('奖励游标超过累计时长，记录与奖励不一致。')
@@ -735,7 +755,7 @@ const ledger=(()=>{
    missing:{armory:s.armory==null,saveId:state.saveId==null,seed:state.growth.seed==null}}
  }
 
- return{WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
+ return{STANDARD_WEAPONS,PRIZES,DRAW_POOL,WEAPONS,weaponOf,blankArmory,charge,drawWeapon,DRAW_STEP,SCHEMA,MODES,WORK,REST,FREE,KILL_STEP,CATCH_STEP,MARK_STEP,MARK_CAP,GOAL_MIN,NIGHT,LONG_WORK,MAX_EVENTS,NEED,LINES,LAKES,lakeOf,KINDS,TITLES,ACHS,
   blankState,blankGrowth,ensureState,normalizeSave,normAch,
   localMidnight,shiftDay,nextMidnight,dayKeyOf,weekStartOf,weekEndOf,isNight,
   segmentsAt,segmentsInDay,splitByLocalDay,sumsOf,totalMinutesOf,realSegs,thresholdTimes,markGrants,goalOf,unrecorded,weekStats,weekCollection,

@@ -178,10 +178,101 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       }
     }
   }
+  // Distinct silhouettes for the two achievement blades. Icons use the same grip.
+  function relicSword(at,w,t,hand){
+    const heavy=w.id==='forge'
+    const length=heavy?25:27
+    // Draw the blade from the point back towards the guard.
+    for(const border of [1,0])for(let u=length;u>=4;u--){
+      const r=heavy?min(4,Math.floor((length-u)*.72),u<9?3:4):
+        min(u<10?2:1,Math.floor((length-u)*.5))
+      line(...at(u,-r-border),...at(u,r+border),0,border?ink:w.dark)
+      if(border)continue
+      if(heavy){
+        line(...at(u,-r),...at(u,-Math.floor(r*.44)),0,'#fff29d')
+        line(...at(u,0),...at(u,r),0,'#ad3041')
+        dot(...at(u,r),w.light)
+        if(u>8&&u<21)dot(...at(u,0),'#62223e')
+      }else{
+        dot(...at(u,-r),white)
+        dot(...at(u,0),w.light)
+      }
+    }
+    for(const d of [-1,1]){
+      if(heavy){
+        line(...at(3,d*3),...at(7,d*6),2,ink)
+        line(...at(3,d*3),...at(7,d*6),1,gold)
+        line(...at(7,d*6),...at(11,d*6),1,'#f77222')
+        line(...at(7,d*6),...at(10,d*6),0,white)
+      }else{
+        // Floating jade splinters run parallel to the central blade.
+        const offset=round(sin(t*3+d))
+        line(...at(11+offset,d*4),...at(20+offset,d*4),1,ink)
+        line(...at(11+offset,d*4),...at(20+offset,d*4),0,w.light)
+        gem(...at(22+offset,d*4),1,white)
+        line(...at(4,d*2),...at(8,d*7),1,w.dark)
+        line(...at(4,d*2),...at(8,d*7),0,white)
+        line(...at(6,d*3),...at(1,d*6),0,gold)
+      }
+    }
+    line(...at(-5,0),...at(4,0),2,ink)
+    line(...at(-5,0),...at(4,0),1,heavy?'#9d3542':'#198d8f')
+    gem(...at(-5,0),1,gold)
+    for(const [r,color] of [[4,ink],[3,gold],[2,heavy?'#d73317':'#217994'],[1,white]])gem(...at(5,0),r,color)
+    if(heavy)for(const u of [11,15,19])gem(...at(u,0),1,gold)
+    if(hand&&t%2<.42)spark(...at(length-3,0),1,white)
+  }
+  function fissure(x,y,p){
+    const f=(p-.52)/.5
+    if(f<0||f>1)return
+    const wave=sin(f*PI)
+    for(const d of [-1,1])for(let j=0;j<5;j++){
+      const k=clamp((f-j*.067)*2.2)
+      const px=x+d*(2+j*4),r=round((15-j*2)*sin(k*PI))
+      if(r<1)continue
+      line(px,y,px+d*2,y-r,2,'#b22f26')
+      line(px,y,px+d*2,y-r,1,'#ff8224')
+      line(px,y,px+d,y-r+1,0,'#fff7a6')
+      gem(px+d*3,y-r-4,1,gold)
+    }
+    if(wave>.2)glow(x,y-3,round(24*wave),'#ffad406b')
+  }
+  function swordRain(x,y,p){
+    if(p<.05||p>1.16)return
+    for(let j=-3;j<=3;j++){
+      const delay=Math.abs(j)*.052
+      const f=clamp((p-.25-delay)/.42)
+      const enter=ease((p-.05-delay)/.15)
+      if(!enter||p>.73+delay)continue
+      const dx=7*j,dy=-35+Math.abs(j)*3
+      const X=x+dx*(1-f*.81),Y=y+dy*(1-f*.92)-(1-enter)*5
+      const ux=-dx/35,uy=-dy/35
+      const at=(a,b=0)=>[X+ux*a-uy*b,Y+uy*a+ux*b]
+      const len=round(11*enter)
+      line(...at(-len),...at(0),1,'#11618b')
+      line(...at(-len),...at(-1),0,'#8cfff2')
+      line(...at(-4),...at(0),0,white)
+      line(...at(-len+2,-2),...at(-len+2,2),0,gold)
+      if(f===0)gem(...at(-len-2),1,'#defffc')
+      else line(...at(-len-2),...at(-len-7),0,'#73fbe799')
+    }
+    if(p>.6){
+      const f=(p-.6)/.56
+      for(let i=0;i<10;i++){
+        const a=i*PI*.2,r=4+f*20
+        if(f<.87)spark(x+cos(a)*r,y+sin(a)*r*.53,round(1-f),'#83ffea')
+      }
+    }
+  }
   // Rasterize the sword in the grip's coordinate frame. No image resampling.
   function sword(x,y,angle,t,w,hand=true) {
     const dx=cos(angle),dy=sin(angle)
     const at=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx]
+    if(w.threshold){
+      relicSword(at,w,t,hand)
+      if(hand)fist(x,y)
+      return
+    }
     const tip=at(24,0)
     const shine=6+(t%3)*17
     for(let j=min(-8,round(24*dy)-5);j<=max(8,round(24*dy)+5);j++){
@@ -276,6 +367,8 @@ function createArsenal({block,glow,spark,sprite,shadow,burst}) {
       shadow(enemy+recoil,y,11-lift*.4)
       sprite('slime-'+(elite&&impact<0?1:0)+'-'+frame,enemy-13+recoil,y-23-lift)
     }
+    if(w.id==='heaven')swordRain(enemy,y-10,p)
+    if(w.id==='forge')fissure(enemy,y,p)
     if(melee)fighter(x,y,t,p,pose,enemy,w)
     else if(w.type==='bow')archer(x,y,t,p,pose,enemy,w)
     else caster(x,y,t,p,pose,enemy,y-10-lift,w)

@@ -45,29 +45,75 @@ test('宝箱最多一次，离线超过三小时后抽取不会结转多余时�
  assert.equal(ledger.normalizeSave({...s,armory:{...s.armory,equipped:'void'}},t).ok,false)
  assert.equal(ledger.normalizeSave({...s,armory:{...s.armory,owned:['woodBow','woodBow']}},t).ok,false)
 })
-test('十二件武器不重复入库，四个收藏成就只发一次，全部集齐后可继续随机抽取',()=>{
+test('集齐前可重复，重复计数且不占第二格，常规收藏成就维持原来的范围',()=>{
  const a=at(2026,3,17),s=mk([]);s.start=a
- let active=s
+ let active=s,earlyRepeat=false
  const awards=[]
- for(let i=1;i<=11;i++){
+ for(let i=1;i<=30;i++){
   const d=ledger.drawWeapon(active,a+i*HOUR)
-  assert.equal(d.fresh,i<=9)
-  assert(!d.item.basic)
-  assert.equal(active.armory.owned.includes(d.item.id),i>9)
+  assert.equal(d.fresh,!active.armory.owned.includes(d.item.id))
+  assert.equal(d.state.armory.draws,i)
+  assert.equal(d.state.armory.owned.length,active.armory.owned.length+Number(d.fresh))
+  if(!d.fresh&&i<9)earlyRepeat=true
+  assert(ledger.DRAW_POOL.includes(d.item))
   for(const v of d.achieved)if(v.id.startsWith('arm'))awards.push(v.id)
   active=d.state
  }
+ assert(earlyRepeat)
  assert.deepEqual(awards.sort(),['armAll','armFirst','armSet','armThree'])
- assert.equal(active.growth.ach.armAll.occurredAt,a+9*HOUR)
+ assert.equal(active.growth.ach.armAll.occurredAt,a+19*HOUR)
  assert.equal(active.armory.owned.length,12)
- assert.equal(ledger.weekCollection(active,ledger.weekStartOf(a),a+11*HOUR).achievements.filter(x=>x.id.startsWith('arm')).length,4)
+ assert.equal(ledger.weekCollection(active,ledger.weekStartOf(a),a+30*HOUR).achievements.filter(x=>x.id.startsWith('arm')).length,4)
 })
-test('旧武器随旧档迁移，星杖与霜刃剑不会在集齐前重复抽到',()=>{
+test('旧武器随旧档迁移，旧档也允许再次抽到已拥有的星杖',()=>{
  const a=at(2026,3,17),old=mk([[0,a,a+HOUR]]);delete old.armory
+ old.growth.seed='3'
  const s=ledger.normalizeSave(old,a+HOUR).state
  assert.deepEqual(s.armory.owned.slice(-2),['wand','sword'])
  assert.equal(s.armory.draws,0)
- assert(!['wand','sword'].includes(ledger.drawWeapon(s,a+HOUR).item.id))
+ const r=ledger.drawWeapon(s,a+HOUR)
+ assert(!r.fresh);assert.equal(r.item.id,'wand')
+ assert.equal(r.state.armory.draws,1);assert.equal(r.state.armory.owned.length,5)
+})
+test('百把与万把阈值额外发奖，奖励不入池、不计数、不替换装备，隐藏成就不提前显示',()=>{
+ assert.equal(ledger.DRAW_POOL.length,9)
+ assert(ledger.DRAW_POOL.every(w=>!w.basic&&!w.threshold))
+ const now=at(2026,3,17)
+ for(const reward of ledger.PRIZES){
+  const n=reward.threshold,s=mk([[0,now-n*HOUR,now]])
+  s.armory={draws:n-1,spentMs:(n-1)*HOUR,equipped:'woodBow',owned:ledger.STANDARD_WEAPONS.map(w=>w.id)}
+  const before=settle(s,now).state
+  assert(!before.armory.owned.includes(reward.id))
+  assert.equal(ledger.summary(before,now).achievements.length,21)
+  assert.equal(ledger.summary(before,now).achievements.some(x=>x.id===reward.feat),!reward.hidden)
+  const d=ledger.drawWeapon(before,now)
+  assert(!d.fresh&&ledger.DRAW_POOL.includes(d.item))
+  assert.deepEqual(d.rewards,[reward])
+  assert.equal(d.state.armory.draws,n)
+  assert.equal(d.state.armory.equipped,'woodBow')
+  assert.equal(d.state.armory.owned.length,before.armory.owned.length+1)
+  assert.equal(d.state.growth.ach[reward.feat].occurredAt,now)
+  assert.equal(ledger.summary(d.state,now).achievements.length,n===100?21:22)
+  assert(!ledger.drawWeapon(d.state,now))
+  d.state.armory.equipped=reward.id
+  const r=ledger.normalizeSave(JSON.stringify(d.state),now)
+  assert(r.ok);assert.deepEqual(r.state.armory,d.state.armory)
+  const again=settle(r.state,now)
+  assert.equal(again.result.changed,false)
+  assert.deepEqual(again.result.rewards,[])
+  assert(!before.armory.owned.includes(reward.id))
+ }
+})
+test('达到门槛的旧档自动补发，专属剑不补足普通剑成就，不占用下一次开箱',()=>{
+ const now=at(2026,3,17),s=mk([[0,now-101*HOUR,now]])
+ s.armory.draws=100;s.armory.spentMs=100*HOUR
+ s.armory.owned.push('sword','flame')
+ const next=settle(s,now).state
+ assert(next.armory.owned.includes('forge'))
+ assert(!next.growth.ach.armSet&&!next.growth.ach.armAll)
+ assert.equal(ledger.drawWeapon(next,now).state.armory.draws,101)
+ next.armory.owned.push('heaven')
+ assert.equal(ledger.normalizeSave(next,now).ok,false)
 })
 
 test('专注 24 分 59 秒为 0 次，再加 1 秒变 1 次，重放仍为 1 次',()=>{
@@ -327,7 +373,7 @@ test('五片水域各自权重合计 1，原湖 8 种，保留 16 个成就 id',
  assert.deepEqual(ledger.LAKES.map(l=>l.fish.length),[8,4,4,4,4])
  for(const lake of ledger.LAKES)assert.equal(Math.round(lake.fish.reduce((s,k)=>s+k[2],0)*1000)/1000,1)
  assert.deepEqual(ledger.ACHS.map(a=>a.id).sort(),
-  ['armAll','armFirst','armSet','armThree','day8','elite1','first','fish1','fish4','fish8','focus3','island5','marathon','rest3','slime10','slime100','slime50','streak3','streak7','triple'])
+  ['arm100','arm10000','armAll','armFirst','armSet','armThree','day8','elite1','first','fish1','fish4','fish8','focus3','island5','marathon','rest3','slime10','slime100','slime50','streak3','streak7','triple'])
  assert.equal(ledger.NEED(2),60);assert.equal(ledger.NEED(3),180)
 })
 

@@ -401,7 +401,7 @@ dialog .dex div:not(.earned) img{filter:saturate(.86) brightness(.95)}
 dialog:has(.armory) #body{padding:12px 16px 16px}
 .armory .showcase{
   position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background-size:100% 100%;
-  image-rendering:pixelated;height:clamp(98px,17dvh,148px);border:3px solid #10132a
+  image-rendering:pixelated;height:clamp(98px,14dvh,124px);border:3px solid #10132a
 }
 .showcase:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 40%,transparent),transparent 33%);z-index:-1}
 .showcase img{height:78%;position:absolute;top:4%;filter:drop-shadow(0 5px #110e2744)}
@@ -444,14 +444,14 @@ dialog:has(.armory) #body{padding:12px 16px 16px}
 .armGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #body .armGrid button{position:relative;display:grid;justify-items:center;gap:1px;padding:2px 1px 7px;color:#fff4df;line-height:1.25;background:#303f62;border:2px solid #536487;box-shadow:inset 0 2px #ffffff15,inset 0 -3px #0e122951}
 #body .armGrid button.locked{background:#1d2946;color:#a9b4d1;border-color:#364566}
-.armGrid img{width:clamp(36px,6.4dvh,60px);max-width:100%}
+.armGrid img{width:clamp(36px,5dvh,44px);max-width:100%}
 .armGrid .locked img{opacity:.65;filter:saturate(.6)}
 .armGrid .locked:before{content:"";position:absolute;top:8px;right:5px;width:7px;height:6px;background:#929cbd;box-shadow:0 -3px 0 -1px #19203a,0 -4px 0 -1px #929cbd}
 .armGrid .inUse:after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;background:#77edd1;box-shadow:0 0 0 2px #103745;transform:rotate(45deg)}
 #body .armGrid button[aria-pressed=true]{border-color:var(--gold);background:#49304a;color:#ffdf82}
 .unlocks{color:#ffdc84;text-align:center;padding:4px 0 8px}
 #armError{color:#ff9785}
-@media(max-width:450px),(max-height:820px){
+@media(max-width:450px),(max-height:1000px){
  dialog:has(.armory) #body{padding:9px}
  .itemTitle{padding:4px 2px;min-height:56px}
  .armGrid{gap:4px}
@@ -461,4 +461,22 @@ dialog:has(.armory) #body{padding:12px 16px 16px}
  .shelfTitle{padding:6px 0}
  .armGrid img{width:clamp(36px,5.8dvh,48px)}
  .armory .showcase{height:clamp(82px,14dvh,120px)}
+}
+/* Achievement weapons have their own shelf outside the ordinary chest pool. */
+.shelfTitle.regular{border-top:none}
+.relics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:5px}
+#body .relic,#body .prizeDrop{
+ display:flex;align-items:center;gap:9px;padding:3px 10px;background:#2e2840;
+ border:2px solid #8c6241;text-align:left;line-height:1.5;color:var(--shine,#ffdf82)
+}
+#body .relic img,#body .prizeDrop img{width:40px;height:40px}
+#body .relic{background:linear-gradient(105deg,#32263f,#222a47);border-color:color-mix(in srgb,var(--shine) 48%,#28213d)}
+#body .relic[aria-pressed=true]{border-color:var(--shine)}
+#body .prizeDrop{width:100%;margin-bottom:7px;background:linear-gradient(95deg,#593343,#332442);border-color:#ffcc68}
+.prizeDrop b{margin-left:auto;white-space:nowrap}
+#body .prizeNote{color:#ffce71}
+@media(max-width:450px),(max-height:1000px){
+ #body .relic,#body .prizeDrop{padding:3px 6px;gap:6px}
+ #body .relic img,#body .prizeDrop img{width:36px;height:36px}
+ .armGrid img{width:clamp(34px,5dvh,44px)}
 }

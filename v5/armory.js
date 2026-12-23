@@ -111,12 +111,20 @@ const armoryUI=(()=>{
   const a=state.armory,w=ledger.weaponOf(selected)
   const owned=a.owned.includes(selected),equipped=a.equipped===selected
   const title=chest()?'专注宝箱':w.name
-  const sub=chest()?(a.owned.length===ledger.WEAPONS.length?'已集齐，随机抽取一件进阶武器':'随机获得一件未收藏的武器'):
-    (w.basic?'初始':'进阶')+' · '+w.move
-  const badge=won?(won.fresh?'新武器入库':'本次抽取'):equipped?'已装备':owned?'已拥有':'未获得'
+  const sub=chest()?'九件进阶武器等概率抽取，可重复':
+    (w.threshold?'成就专属':w.basic?'初始':'进阶')+' · '+w.move
+  const badge=won?(won.fresh?'新武器入库':'重复抽取 · 已计数'):equipped?'已装备':owned?'已拥有':'未获得'
   const action=chest()?'':owned?'<button id="wear" '+(conflict||blocked?'disabled':'')+'>'+
-   (state.sprites?(equipped?'试招':'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">宝箱中获得</span>'
-  const cards=ledger.WEAPONS.map(item=>{
+   (state.sprites?(equipped?'试招':'装备并试招'):(equipped?'已装备':'装备'))+'</button>':'<span class="lockedText">'+(w?.threshold?'成就奖励':'宝箱中获得')+'</span>'
+  const collected=ledger.STANDARD_WEAPONS.filter(item=>a.owned.includes(item.id)).length
+  const rewards=ledger.PRIZES.filter(item=>!item.hidden||a.owned.includes(item.id)).map(item=>{
+   const has=a.owned.includes(item.id)
+   const desc=has?(a.equipped===item.id?'已装备':'已入库'):'再抽 '+(item.threshold-a.draws)+' 把可得'
+   return '<button class="relic" style="--shine:'+item.light+'" data-item="'+item.id+'" aria-pressed="'+(selected===item.id)+'"><img alt="" src="'+art(item.id)+'"><span><b>'+item.name+'</b><small>'+item.achievement+' · '+desc+'</small></span></button>'
+  }).join('')
+  const banner=(won?.rewards||[]).map(item=>'<button class="prizeDrop" data-item="'+item.id+'"><img alt="" src="'+art(item.id)+'"><span>★ '+item.achievement+'<small>额外奖励 · '+item.name+' 已入库</small></span><b>查看 ▶</b></button>').join('')
+  const ordinary=won?.achieved.filter(x=>!x.reward)||[]
+  const cards=ledger.STANDARD_WEAPONS.map(item=>{
    const has=a.owned.includes(item.id),using=a.equipped===item.id
    return '<button data-item="'+item.id+'" class="'+(has?'owned':'locked')+(using?' inUse':'')+'" aria-pressed="'+(selected===item.id)+'" aria-label="'+item.name+'，'+(using?'已装备':has?'已拥有':'未获得')+'"><img alt="" src="'+art(item.id)+'"><span>'+item.name+'</span></button>'
   }).join('')
@@ -126,11 +134,13 @@ const armoryUI=(()=>{
     (won?'<img class="lid" alt="" src="'+art('chest')+'"><img class="boxBase" alt="" src="'+art('chest')+'"><i class="flash"></i>':'')+
     (chest()?'':'<span>'+badge+'</span>')+'</div>'+
    '<div class="itemTitle" role="status"><div><b>'+title+'</b><small>'+sub+'</small></div>'+action+'</div>'+
-   (won?.achieved.length?'<div class="unlocks">★ 达成成就　'+won.achieved.map(x=>x.name).join(' · ')+'</div>':'')+
+   banner+(ordinary.length?'<div class="unlocks">★ 达成成就　'+ordinary.map(x=>x.name).join(' · ')+'</div>':'')+
    '<div id="charge" role="group" aria-label="专注宝箱"><div><div id="balance"></div><div class="chargeBar"><i></i></div></div><button id="draw" disabled>抽取武器</button></div>'+
-   '<small class="rules">工作满 1 小时可抽一次。机会不叠加，抽后重新累计。</small>'+
+   '<small class="rules">工作满 1 小时可抽一次，机会不叠加。重复抽取也计数。</small>'+
    '<div id="armError" role="alert"></div>'+
-   '<div class="shelfTitle"><span>武器收藏　'+a.owned.length+' / '+ledger.WEAPONS.length+'</span><span>已装备 · '+ledger.weaponOf(a.equipped).name+'</span></div>'+
+   '<div class="shelfTitle"><span>成就专属</span><span>累计抽取 '+a.draws+' 把</span></div>'+
+   '<div class="relics">'+rewards+'</div>'+
+   '<div class="shelfTitle regular"><span>常规收藏　'+collected+' / '+ledger.STANDARD_WEAPONS.length+'</span><span>已装备 · '+ledger.weaponOf(a.equipped).name+'</span></div>'+
    '<div class="armGrid">'+cards+'</div></div>'
  }
  function handle(button){

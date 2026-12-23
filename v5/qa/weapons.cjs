@@ -89,29 +89,47 @@ const assert=require('node:assert/strict')
   assert(await p.evaluate(()=>JSON.stringify(parseSave(exportText()).armory)===JSON.stringify(state.armory)))
   assert(await p.evaluate(()=>!ledger.drawWeapon(state,Date.now())))
   console.log('PASS exact threshold, rollback, retry, double click, equip, backup and reload')
-  const ids=await p.evaluate(()=>{
-    const s=ledger.blankState()
-    s.start=Date.now()-9*3600000
-    adopt(s)
-    let tmp=state
-    for(let i=1;i<=9;i++)tmp=ledger.drawWeapon(tmp,s.start+i*3600000).state
-    tmp.log=[[0,tmp.start,Date.now(),'timer']];tmp.start=null
-    adopt(tmp);settle();save()
-    return state.armory.owned
-  })
-  await run(4500)
+  for(const [target,prize] of [[100,'forge'],[10000,'heaven']]){
+    await p.evaluate(target=>{
+      const s=ledger.blankState(),now=Date.now()
+      s.log=[[0,now-target*3600000,now,'timer']]
+      s.armory={draws:target-1,spentMs:(target-1)*3600000,equipped:'woodBow',owned:ledger.STANDARD_WEAPONS.map(w=>w.id)}
+      adopt(s);settle();save()
+    },target)
+    await run(4000)
+    await click('#growth');await click('[data-section="1"]')
+    assert.equal(await p.locator('.achievements div').count(),21)
+    assert(await p.evaluate(()=>!content.textContent.includes('万剑归宗')&&!content.textContent.includes('太虚剑')))
+    await click('.close');await click('#chest')
+    assert.equal(await p.locator('[data-item=heaven]').count(),0)
+    await click('#draw');await idle()
+    assert.equal((await bag()).draws,target)
+    assert(await p.evaluate(()=>content.textContent.includes('重复抽取')&&content.textContent.includes('额外奖励')))
+    await click('.prizeDrop')
+    await click('#wear');await idle()
+    assert.equal((await bag()).equipped,prize)
+    const old=await bag()
+    await p.reload();await run(160)
+    assert.deepEqual(await bag(),old)
+    await click('#growth');await click('[data-section="1"]')
+    assert.equal(await p.locator('.achievements div').count(),target===100?21:22)
+    assert.equal(await p.evaluate(()=>content.textContent.includes('万剑归宗')),target===10000)
+    await click('.close')
+  }
+  console.log('PASS hidden achievement, duplicate roll, additional weapon, equip and reload at 100 and 10000')
+  const ids=(await bag()).owned
   const snapshot=await timeline()
   await click('#rack')
-  const icons=await p.evaluate(()=>[...document.querySelectorAll('.armGrid img')].map(im=>im.src))
+  const icons=await p.evaluate(()=>[...document.querySelectorAll('.armGrid img,.relic img')].map(im=>im.src))
   await click('.close')
-  assert.equal(new Set(icons).size,12)
+  assert.equal(new Set(icons).size,14)
   for(const id of ids){
     await equip(id);await run(595)
     assert.equal(await clip(),'attack')
     await run(920);assert.equal(await clip(),'idle')
     assert.equal(await timeline(),snapshot)
   }
-  assert(await p.evaluate(()=>Object.keys(state.growth.ach).filter(k=>k.startsWith('arm')).length===4))
+  assert(await p.evaluate(()=>Object.keys(state.growth.ach).filter(k=>k.startsWith('arm')).length===6))
   await p.emulateMedia({reducedMotion:'reduce'})
   await equip('wand');await run(150)
   assert.equal(await clip(),'idle')
@@ -139,6 +157,6 @@ const assert=require('node:assert/strict')
   await p.evaluate(()=>setConflict(true))
   assert.equal(await p.locator('.loadout:disabled').count(),2)
   assert.deepEqual(errors,[])
-  console.log('PASS 12 weapons, achievements, reduced motion, hidden sprites, 9 viewports and conflict')
+  console.log('PASS 14 weapons, achievements, reduced motion, hidden sprites, 9 viewports and conflict')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

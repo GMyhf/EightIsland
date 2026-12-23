@@ -64,7 +64,7 @@ const growth=(()=>{
   }
   result.levels.forEach(l=>notes.push(()=>toast(l.line+' Lv.'+l.level,l.title||'修行精进','level')))
   notes.forEach(f=>f())
-  result.achieved.forEach(a=>toast(a.name,a.desc,'ach'))
+  result.achieved.forEach(a=>toast(a.name,a.reward?'专属奖励 · '+ledger.weaponOf(a.reward).name+' 已入库':a.desc,'ach'))
   pendingMarks+=result.marks
   update()
   return flushMarks(now,{kills:result.kills,catches:result.catches,marks:result.marks,species:result.species,

@@ -208,7 +208,10 @@ function growthView(){
    '<p class="note">再工作 '+Math.ceil(s.nextRewardMs.kill/60000)+' 分钟可讨伐一次，再自由活动 '+Math.ceil(s.nextRewardMs.catch/60000)+' 分钟可钓到一条鱼。中途切换会保留进度。</p>'
  }
  if(section===1)return html+'<div class="rowtitle">已点亮 '+s.achievements.filter(a=>a.earned).length+' / '+s.achievements.length+'</div><div class="achievements">'+s.achievements.map(a=>{
-  return '<div class="'+(a.earned?'earned':'')+'"><b>'+a.name+'</b><small>'+a.desc+'</small>'+(a.earned&&a.occurredAt?'<small>达成于 '+shortDate(a.occurredAt)+' '+local(a.occurredAt)+'</small>':'')+'</div>'
+  const prize=a.reward&&ledger.weaponOf(a.reward)
+  const gift=prize?'<small class="prizeNote">'+(a.earned?'已获得':'奖励')+' · '+prize.name+'</small>':''
+  const status=prize&&!a.earned?'已抽取 '+state.armory.draws+' / '+prize.threshold+' 把':a.desc
+  return '<div class="'+(a.earned?'earned':'')+'"><b>'+(a.hidden?'隐藏 · ':'')+a.name+'</b><small>'+status+'</small>'+gift+(a.earned&&a.occurredAt?'<small>达成于 '+shortDate(a.occurredAt)+' '+local(a.occurredAt)+'</small>':'')+'</div>'
  }).join('')+'</div>'
  const lake=ledger.lakeOf(guideLake),fish=C.kinds.filter(f=>lake.fish.some(k=>k[0]===f.name))
  const tabs=ledger.LAKES.map(l=>'<button data-guide="'+l.id+'" aria-pressed="'+(l.id===lake.id)+'">'+l.name+'</button>').join('')
